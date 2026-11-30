@@ -1,0 +1,39 @@
+{
+  "experiment": "01_dem_acquisition",
+  "timestamp_utc": "2026-11-30T06:13:49Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "lat": 37.4877,
+    "lon": 139.9299,
+    "half_span_deg": 0.06
+  },
+  "stats": {
+    "fetch": {
+      "requests": 227,
+      "cache_hits": 9,
+      "not_found": 0,
+      "bytes_downloaded": 16310641,
+      "seconds_network": 18.267,
+      "errors": 0,
+      "unique_tiles": 236
+    },
+    "runs": {
+      "dem_png z14 (~10m)": {
+        "seconds": 0.9039388340315782,
+        "bytes": 3208175
+      },
+      "dem5a_png z15 (~5m)": {
+        "seconds": 4.078665999986697,
+        "bytes": 13102466
+      }
+    }
+  },
+  "metrics": {},
+  "peak_rss_mb": 2110.2,
+  "notes": ""
+}

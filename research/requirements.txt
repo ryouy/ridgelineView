@@ -1,0 +1,12 @@
+numpy
+scipy
+pyproj
+pillow
+matplotlib
+requests
+plotly
+geographiclib
+nbformat
+nbclient
+ipykernel
+pytest

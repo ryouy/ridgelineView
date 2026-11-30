@@ -1,0 +1,13 @@
+[project]
+name = "mountview"
+version = "0.1.0"
+description = "MountViewAR reference implementation of terrain computation (research)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pyproj", "pillow", "requests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

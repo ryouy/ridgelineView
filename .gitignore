@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# generated caches / large data / secrets
+research/.cache/
+research/results/*.npz
+*.env
+.env*

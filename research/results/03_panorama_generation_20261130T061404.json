@@ -1,0 +1,103 @@
+{
+  "experiment": "03_panorama_generation",
+  "timestamp_utc": "2026-11-30T06:14:04Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "lat": 37.4877,
+    "lon": 139.9299,
+    "camera_height_m": 1.5,
+    "observer_ground_m": null,
+    "max_distance_m": 80000,
+    "az_step_deg": 0.1,
+    "bands": [
+      [
+        0.0,
+        2000.0,
+        10.0,
+        14
+      ],
+      [
+        2000.0,
+        10000.0,
+        25.0,
+        13
+      ],
+      [
+        10000.0,
+        30000.0,
+        50.0,
+        12
+      ],
+      [
+        30000.0,
+        80000.0,
+        100.0,
+        11
+      ],
+      [
+        80000.0,
+        150000.0,
+        250.0,
+        10
+      ],
+      [
+        150000.0,
+        300000.0,
+        500.0,
+        9
+      ]
+    ],
+    "zoom_offset": 0,
+    "curvature": "ecef",
+    "refraction_k": 0.0,
+    "use_5m_near": false
+  },
+  "stats": {
+    "seconds_total": 3.535,
+    "n_azimuth": 3600,
+    "azimuths_without_data": 0,
+    "mean_missing_fraction": 0.0,
+    "fetch": {
+      "requests": 43,
+      "cache_hits": 159,
+      "not_found": 0,
+      "bytes_downloaded": 5256595,
+      "seconds_network": 1.582,
+      "errors": 0,
+      "unique_tiles": 202
+    }
+  },
+  "metrics": {
+    "ecef (default)": {
+      "seconds": 3.535,
+      "mean_diff_deg": 0.0,
+      "MAE_deg": 0.0,
+      "max_abs_diff_deg": 0.0
+    },
+    "flat earth": {
+      "seconds": 2.996,
+      "mean_diff_deg": 0.0819669375766505,
+      "MAE_deg": 0.0819669375766505,
+      "max_abs_diff_deg": 0.27857476873179765
+    },
+    "ecef + refraction k=0.13": {
+      "seconds": 3.135,
+      "mean_diff_deg": 0.010422321882108357,
+      "MAE_deg": 0.010422321882108357,
+      "max_abs_diff_deg": 0.03623721050229184
+    },
+    "ecef, coarser (zoom-1)": {
+      "seconds": 1.747,
+      "mean_diff_deg": -0.02645983413316854,
+      "MAE_deg": 0.026516412527679518,
+      "max_abs_diff_deg": 0.17530656892264407
+    }
+  },
+  "peak_rss_mb": 1040.8,
+  "notes": "peak summit sampling uses point samples; see docs/BENCHMARKS.md"
+}
