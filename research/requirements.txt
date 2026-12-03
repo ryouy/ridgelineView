@@ -11,3 +11,6 @@ nbclient
 ipykernel
 pytest
 pandas
+opencv-python-headless
+ipywidgets
+pillow-heif

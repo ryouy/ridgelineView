@@ -1,0 +1,9 @@
+method,seconds,extra_samples,mean_uB_deg,p95_uB_deg,max_uB_deg,mean_uA_deg,max_uA_deg,max_uB_px
+D point sampling (current),3.9,0,0.4973,1.5122,1.532,0.521,1.5391,80.965
+D2 azimuth step 0.05 deg,5.8,0,0.4466,1.4745,1.5203,0.4703,1.5391,80.3459
+D2 azimuth step 0.02 deg,13.9,0,0.4136,1.4495,1.5299,0.4373,1.5391,80.8538
+P max-preserving pyramid,4.0,0,0.1379,0.6988,1.3176,0.1616,1.3921,69.6342
+L local dense sampling at DB peaks (DEM only),4.6,1020100,0.0106,0.0525,0.0943,0.0343,0.1987,4.9832
+"Lg same, but skip candidates with |DB - DEM| > tol",3.9,1020100,0.3229,1.5036,1.532,0.3466,1.5391,80.965
+A adaptive along-ray refinement,9.2,1933200,0.3308,1.4683,1.5299,0.3544,1.5391,80.8511
+P+L pyramid + DB local sampling,4.0,1020100,-0.0212,-0.0004,-0.0001,0.0025,0.0174,-0.0043

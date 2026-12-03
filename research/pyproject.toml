@@ -3,7 +3,11 @@ name = "mountview"
 version = "0.1.0"
 description = "MountViewAR reference implementation of terrain computation (research)"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pyproj", "pillow", "requests"]
+dependencies = ["numpy", "scipy", "pyproj", "pillow", "requests", "opencv-python-headless"]
+
+[project.optional-dependencies]
+notebooks = ["matplotlib", "pandas", "plotly", "ipywidgets", "pillow-heif", "geographiclib"]
+segmentation = ["torch", "transformers"]   # optional: SegFormer backend (not run in the local test environment)
 
 [tool.setuptools.packages.find]
 where = ["src"]

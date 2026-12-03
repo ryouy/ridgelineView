@@ -1,0 +1,71 @@
+method,init_yaw_error,yaw_err,pitch_err,ok,seconds
+NCC profile (shape only) + median pitch,-1,17.5,-1.413643976773856,False,0.0038152080378495157
+L2 grid (non-robust),-1,-22.5,0.5,False,0.14822575001744553
+Huber grid,-1,0.0,0.0,True,0.16278570797294378
+Cauchy grid,-1,0.0,0.0,True,0.18928287498420104
+Tukey grid,-1,0.0,0.0,True,0.24811216699890792
+"Chamfer distance (distance transform, coarse->fine)",-1,2.2737367544323206e-13,8.881784197001252e-16,True,0.6191286249668337
+"coarse search + local robust LSQ (ours, stage 1)",-1,0.008737099542884152,0.04022868600782736,True,0.16444399999454618
+NCC profile (shape only) + median pitch,1,17.5,-1.413643976773856,False,0.003880249976646155
+L2 grid (non-robust),1,-22.5,0.5,False,0.16244579199701548
+Huber grid,1,0.0,0.0,True,0.16020516597200185
+Cauchy grid,1,0.0,0.0,True,0.18787979194894433
+Tukey grid,1,0.0,0.0,True,0.24681033298838884
+"Chamfer distance (distance transform, coarse->fine)",1,2.2737367544323206e-13,8.881784197001252e-16,True,0.601267249963712
+"coarse search + local robust LSQ (ours, stage 1)",1,0.008735965917423982,0.040228747225011574,True,0.145132832985837
+NCC profile (shape only) + median pitch,-3,17.5,-1.413643976773856,False,0.0036577919963747263
+L2 grid (non-robust),-3,-22.5,0.5,False,0.1453455419978127
+Huber grid,-3,0.0,0.0,True,0.15636629197979346
+Cauchy grid,-3,0.0,0.0,True,0.1839266670285724
+Tukey grid,-3,0.0,0.0,True,0.24349191697547212
+"Chamfer distance (distance transform, coarse->fine)",-3,2.2737367544323206e-13,8.881784197001252e-16,True,0.5838132500066422
+"coarse search + local robust LSQ (ours, stage 1)",-3,0.008735963405911207,0.0402287473606302,True,0.14828716701595113
+NCC profile (shape only) + median pitch,3,17.5,-1.413643976773856,False,0.004295999999158084
+L2 grid (non-robust),3,-22.0,0.5,False,0.14525879203574732
+Huber grid,3,0.0,0.0,True,0.15609000000404194
+Cauchy grid,3,0.0,0.0,True,0.18399708298966289
+Tukey grid,3,0.0,0.0,True,0.24977366701932624
+"Chamfer distance (distance transform, coarse->fine)",3,2.2737367544323206e-13,8.881784197001252e-16,True,0.5907904999912716
+"coarse search + local robust LSQ (ours, stage 1)",3,0.008735985188025097,0.040228746184412856,True,0.1429360419861041
+NCC profile (shape only) + median pitch,-5,17.5,-1.413643976773856,False,0.003727708011865616
+L2 grid (non-robust),-5,-22.5,0.5,False,0.1465397499850951
+Huber grid,-5,0.0,0.0,True,0.15490274998592213
+Cauchy grid,-5,0.0,0.0,True,0.1840613330132328
+Tukey grid,-5,0.0,0.0,True,0.24299354199320078
+"Chamfer distance (distance transform, coarse->fine)",-5,2.2737367544323206e-13,8.881784197001252e-16,True,0.5824649580172263
+"coarse search + local robust LSQ (ours, stage 1)",-5,0.008737305664112682,0.04022867487649062,True,0.14488666696706787
+NCC profile (shape only) + median pitch,5,30.0,-2.481561201880455,False,0.0041464589885436
+L2 grid (non-robust),5,-20.0,0.5,False,0.2335654170019552
+Huber grid,5,0.0,0.0,True,0.16270554199581966
+Cauchy grid,5,0.0,0.0,True,0.18457362498156726
+Tukey grid,5,0.0,0.0,True,0.2553037910256535
+"Chamfer distance (distance transform, coarse->fine)",5,2.2737367544323206e-13,8.881784197001252e-16,True,0.6252890829928219
+"coarse search + local robust LSQ (ours, stage 1)",5,0.008737083085463837,0.040228686896584875,True,0.1444634580402635
+NCC profile (shape only) + median pitch,-10,12.0,-0.8275187793709602,False,0.004444750025868416
+L2 grid (non-robust),-10,-22.5,0.5,False,0.17542487499304116
+Huber grid,-10,0.0,0.0,True,0.17404920799890533
+Cauchy grid,-10,0.0,0.0,True,0.18611983302980661
+Tukey grid,-10,0.0,0.0,True,0.2443137500085868
+"Chamfer distance (distance transform, coarse->fine)",-10,2.2737367544323206e-13,8.881784197001252e-16,True,0.5900647080270573
+"coarse search + local robust LSQ (ours, stage 1)",-10,0.008735715769148555,0.040228760732683,True,0.1479110830114223
+NCC profile (shape only) + median pitch,10,35.0,-2.941085686549653,False,0.004134792019613087
+L2 grid (non-robust),10,-15.0,0.5,False,0.1532485829666257
+Huber grid,10,0.0,0.0,True,0.19626024999888614
+Cauchy grid,10,0.0,0.0,True,0.2586766660097055
+Tukey grid,10,0.0,0.0,True,0.5722630000091158
+"Chamfer distance (distance transform, coarse->fine)",10,2.2737367544323206e-13,8.881784197001252e-16,True,0.7469304160331376
+"coarse search + local robust LSQ (ours, stage 1)",10,0.008735656355497667,0.04022876394090158,True,0.1467997909639962
+NCC profile (shape only) + median pitch,-20,5.0,-0.36058877501299325,False,0.0037856249837204814
+L2 grid (non-robust),-20,-22.5,0.5,False,0.14689570799237117
+Huber grid,-20,0.0,0.0,True,0.154642415989656
+Cauchy grid,-20,0.0,0.0,True,0.18270608299644664
+Tukey grid,-20,0.0,0.0,True,0.24334829102735966
+"Chamfer distance (distance transform, coarse->fine)",-20,2.2737367544323206e-13,8.881784197001252e-16,True,0.6005621659569442
+"coarse search + local robust LSQ (ours, stage 1)",-20,0.00873572176453763,0.04022876040894463,True,0.16410816699499264
+NCC profile (shape only) + median pitch,20,37.0,-3.131777155778626,False,0.004023500019684434
+L2 grid (non-robust),20,-0.25,-0.25,True,0.16338845901191235
+Huber grid,20,0.0,0.0,True,0.162801833008416
+Cauchy grid,20,0.0,0.0,True,0.186049458978232
+Tukey grid,20,0.0,0.0,True,0.25259870901936665
+"Chamfer distance (distance transform, coarse->fine)",20,2.2737367544323206e-13,8.881784197001252e-16,True,0.5988814159645699
+"coarse search + local robust LSQ (ours, stage 1)",20,0.008735987939189727,0.04022874603585258,True,0.14553891698597

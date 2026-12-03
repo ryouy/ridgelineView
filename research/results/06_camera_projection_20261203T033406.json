@@ -1,0 +1,80 @@
+{
+  "experiment": "06_camera_projection",
+  "timestamp_utc": "2026-12-03T03:34:06Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "observer": [
+      37.4877,
+      139.9299
+    ],
+    "yaw": 45.0,
+    "pitch": 3.0,
+    "roll": 0.0,
+    "image": [
+      4032,
+      3024
+    ],
+    "f35_mm": 26.0,
+    "hfov_deg": null,
+    "zoom": 1.0,
+    "distortion": null,
+    "max_distance_km": 100
+  },
+  "stats": {
+    "terrain_seconds": 5.143031624960713,
+    "n_peaks": 77
+  },
+  "metrics": {
+    "opencv_agreement": [
+      {
+        "model": "pinhole",
+        "n_compared": 135,
+        "n_in_front_but_far_outside": 129,
+        "max_abs_diff_px": 8.185452315956354e-12,
+        "mean_abs_diff_px": 1.878790127589296e-12
+      },
+      {
+        "model": "brown-conrady",
+        "n_compared": 163,
+        "n_in_front_but_far_outside": 9,
+        "max_abs_diff_px": 5.4569682106375694e-12,
+        "mean_abs_diff_px": 1.7103755358165155e-12
+      },
+      {
+        "model": "fisheye (KB)",
+        "n_compared": 264,
+        "n_in_front_but_far_outside": 0,
+        "max_abs_diff_px": 1.1795009413617663e-12,
+        "mean_abs_diff_px": 1.9701496326607673e-13
+      }
+    ],
+    "camera_update_ms": {
+      "layers_render_ms": 26.7,
+      "skyline_projection_ms": 1.5
+    },
+    "camera": {
+      "intrinsics": {
+        "image_width": 4032,
+        "image_height": 3024,
+        "fx": 3028.6630713897507,
+        "fy": 3028.6630713897507,
+        "cx": 2015.5,
+        "cy": 1511.5
+      },
+      "attitude": {
+        "yaw_deg": 45.0,
+        "pitch_deg": 3.0,
+        "roll_deg": 0.0
+      },
+      "distortion": null
+    },
+    "reference_file": "camera_projection_reference.json"
+  },
+  "peak_rss_mb": 1137.5,
+  "notes": "projection verified against OpenCV (pinhole, Brown-Conrady, fisheye); no real-photo accuracy evaluated here"
+}

@@ -1,0 +1,71 @@
+{
+  "experiment": "05b_boundary_and_nearfield",
+  "timestamp_utc": "2026-12-03T04:43:37Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "observers": {
+      "Azumino": [
+        36.3047,
+        137.9047
+      ],
+      "Aizuwakamatsu": [
+        37.4877,
+        139.9299
+      ]
+    },
+    "tol_m": 10.0,
+    "simple_tol_deg": 0.05,
+    "robust": [
+      30.0,
+      5.0
+    ],
+    "n_random": 16
+  },
+  "stats": {
+    "db": "peaks_gsi1003.sqlite"
+  },
+  "metrics": {
+    "status_counts": {
+      "Aizuwakamatsu": {
+        "peaks": 77,
+        "nominal_visible": 7,
+        "nominal_occluded": 68,
+        "nominal_undetermined": 2,
+        "nominal_data_missing": 0,
+        "robust_visible": 7,
+        "robust_occluded": 68,
+        "robust_undetermined": 2,
+        "robust_data_missing": 0
+      },
+      "Azumino": {
+        "peaks": 257,
+        "nominal_visible": 30,
+        "nominal_occluded": 212,
+        "nominal_undetermined": 15,
+        "nominal_data_missing": 0,
+        "robust_visible": 29,
+        "robust_occluded": 209,
+        "robust_undetermined": 19,
+        "robust_data_missing": 0
+      }
+    },
+    "n_boundary": 7,
+    "boundary_robust": {
+      "occluded": 4,
+      "undetermined": 3
+    },
+    "near_field": {
+      "n_observers": 32,
+      "with_5m": 32,
+      "ground_diff_median_m": 2.254451712567402,
+      "p95_diff_median_deg": 4.625153103687474
+    }
+  },
+  "peak_rss_mb": 1187.0,
+  "notes": "terrain-only; robust sigmas are assumptions, not measured"
+}

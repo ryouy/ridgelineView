@@ -6,6 +6,19 @@ __pycache__/
 .DS_Store
 # generated caches / large data / secrets
 research/.cache/
+**/.cache/
+.cache_gsi/
+**/.cache_gsi/
 research/results/*.npz
 *.env
 .env*
+
+# --- personal photos and anything carrying their GPS/EXIF: NEVER commit ---
+data/user_photos/
+research/results/user/
+research/notebooks/user_photos/
+photos/
+*.heic
+*.HEIC
+*.heif
+*.HEIF

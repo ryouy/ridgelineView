@@ -1,0 +1,363 @@
+{
+  "experiment": "09_automatic_alignment",
+  "timestamp_utc": "2026-12-03T04:50:58Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "observer": [
+      36.3047,
+      137.9047
+    ],
+    "true_camera": {
+      "yaw": 300.0,
+      "pitch": 4.0,
+      "roll": 1.0,
+      "f35": 26.0,
+      "size": [
+        1600,
+        1200
+      ]
+    },
+    "stage": 3,
+    "detector": "color_otsu",
+    "success": {
+      "yaw": 0.3,
+      "pitch": 0.3,
+      "roll": 0.5,
+      "fov_frac": 0.02
+    },
+    "n_cases": 54,
+    "prior_sigma": {
+      "yaw": 10.0,
+      "pitch": 5.0,
+      "roll": 5.0,
+      "fov_frac": 0.12
+    }
+  },
+  "stats": {
+    "images": "synthetic"
+  },
+  "metrics": {
+    "matching_methods": [
+      {
+        "method": "Cauchy grid",
+        "success_rate": 1.0,
+        "median_yaw_err": 0.0,
+        "median_pitch_err": 0.0,
+        "mean_seconds": 0.193
+      },
+      {
+        "method": "Chamfer distance (distance transform, coarse->fine)",
+        "success_rate": 1.0,
+        "median_yaw_err": 0.0,
+        "median_pitch_err": 0.0,
+        "mean_seconds": 0.614
+      },
+      {
+        "method": "Huber grid",
+        "success_rate": 1.0,
+        "median_yaw_err": 0.0,
+        "median_pitch_err": 0.0,
+        "mean_seconds": 0.164
+      },
+      {
+        "method": "L2 grid (non-robust)",
+        "success_rate": 0.1,
+        "median_yaw_err": 22.5,
+        "median_pitch_err": 0.5,
+        "mean_seconds": 0.162
+      },
+      {
+        "method": "NCC profile (shape only) + median pitch",
+        "success_rate": 0.0,
+        "median_yaw_err": 17.5,
+        "median_pitch_err": 1.414,
+        "mean_seconds": 0.004
+      },
+      {
+        "method": "Tukey grid",
+        "success_rate": 1.0,
+        "median_yaw_err": 0.0,
+        "median_pitch_err": 0.0,
+        "mean_seconds": 0.28
+      },
+      {
+        "method": "coarse search + local robust LSQ (ours, stage 1)",
+        "success_rate": 1.0,
+        "median_yaw_err": 0.009,
+        "median_pitch_err": 0.04,
+        "mean_seconds": 0.149
+      }
+    ],
+    "outcomes": [
+      {
+        "mode": "detected (color_otsu)",
+        "rejected": 0.167,
+        "rejected (would have been right)": 0.019,
+        "success": 0.815
+      },
+      {
+        "mode": "oracle detection",
+        "rejected": 0.148,
+        "rejected (would have been right)": 0.0,
+        "success": 0.852
+      }
+    ],
+    "error_factors": [
+      {
+        "factor": "none (reference)",
+        "status": "accepted",
+        "dyaw": 0.011,
+        "dpitch": 0.045,
+        "droll": -0.021,
+        "dfov_frac": 0.0,
+        "fit_resid_rmse_px": 0.83,
+        "vs_true_terrain_rmse_px": 0.83,
+        "confidence": 0.81
+      },
+      {
+        "factor": "terrain error 0.03 deg rms (smooth, 1 deg corr.)",
+        "status": "accepted",
+        "dyaw": 0.001,
+        "dpitch": 0.049,
+        "droll": -0.005,
+        "dfov_frac": -0.0,
+        "fit_resid_rmse_px": 1.03,
+        "vs_true_terrain_rmse_px": 0.83,
+        "confidence": 0.78
+      },
+      {
+        "factor": "terrain error 0.10 deg rms (smooth, 1 deg corr.)",
+        "status": "accepted",
+        "dyaw": -0.023,
+        "dpitch": 0.058,
+        "droll": 0.033,
+        "dfov_frac": -0.001,
+        "fit_resid_rmse_px": 2.09,
+        "vs_true_terrain_rmse_px": 0.98,
+        "confidence": 0.74
+      },
+      {
+        "factor": "terrain error 0.20 deg rms (smooth, 1 deg corr.)",
+        "status": "accepted",
+        "dyaw": -0.07,
+        "dpitch": 0.071,
+        "droll": 0.097,
+        "dfov_frac": -0.002,
+        "fit_resid_rmse_px": 3.87,
+        "vs_true_terrain_rmse_px": 1.49,
+        "confidence": 0.68
+      },
+      {
+        "factor": "observer height off by +10 m (stage 3)",
+        "status": "accepted",
+        "dyaw": 0.013,
+        "dpitch": 0.089,
+        "droll": 0.019,
+        "dfov_frac": 0.0,
+        "fit_resid_rmse_px": 0.93,
+        "vs_true_terrain_rmse_px": 0.93,
+        "confidence": 0.75
+      },
+      {
+        "factor": "observer height off by +10 m (stage 4: dh free)",
+        "status": "accepted",
+        "dyaw": -0.014,
+        "dpitch": 0.108,
+        "droll": 0.016,
+        "dfov_frac": 0.0,
+        "fit_resid_rmse_px": 0.93,
+        "vs_true_terrain_rmse_px": 0.93,
+        "confidence": 0.67
+      },
+      {
+        "factor": "observer height off by -10 m (stage 3)",
+        "status": "accepted",
+        "dyaw": 0.012,
+        "dpitch": 0.024,
+        "droll": -0.021,
+        "dfov_frac": 0.0,
+        "fit_resid_rmse_px": 0.94,
+        "vs_true_terrain_rmse_px": 0.94,
+        "confidence": 0.78
+      },
+      {
+        "factor": "observer height off by -10 m (stage 4: dh free)",
+        "status": "accepted",
+        "dyaw": -0.019,
+        "dpitch": 0.031,
+        "droll": -0.023,
+        "dfov_frac": -0.0,
+        "fit_resid_rmse_px": 0.94,
+        "vs_true_terrain_rmse_px": 0.94,
+        "confidence": 0.7
+      },
+      {
+        "factor": "lens distortion k1=-0.04 not modelled",
+        "status": "accepted",
+        "dyaw": -0.009,
+        "dpitch": 0.045,
+        "droll": -0.018,
+        "dfov_frac": -0.007,
+        "fit_resid_rmse_px": 1.06,
+        "vs_true_terrain_rmse_px": 1.06,
+        "confidence": 0.83
+      },
+      {
+        "factor": "lens distortion k1=-0.04 (stage 4: k1 free)",
+        "status": "accepted",
+        "dyaw": -0.149,
+        "dpitch": -0.352,
+        "droll": -0.034,
+        "dfov_frac": 0.001,
+        "fit_resid_rmse_px": 0.88,
+        "vs_true_terrain_rmse_px": 0.88,
+        "confidence": 0.68
+      },
+      {
+        "factor": "detection bias +6 px (e.g. tree line above ridge)",
+        "status": "accepted",
+        "dyaw": 0.018,
+        "dpitch": 0.331,
+        "droll": -0.021,
+        "dfov_frac": 0.0,
+        "fit_resid_rmse_px": 0.83,
+        "vs_true_terrain_rmse_px": 0.83,
+        "confidence": 0.81
+      },
+      {
+        "factor": "detection noise 6 px rms",
+        "status": "rejected",
+        "dyaw": -0.005,
+        "dpitch": 0.044,
+        "droll": -0.012,
+        "dfov_frac": 0.005,
+        "fit_resid_rmse_px": 6.17,
+        "vs_true_terrain_rmse_px": 6.17,
+        "confidence": 0.68
+      }
+    ],
+    "full_circle": [
+      {
+        "start_yaw": 9,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.18
+      },
+      {
+        "start_yaw": 134,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.22
+      },
+      {
+        "start_yaw": 11,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.08
+      },
+      {
+        "start_yaw": 44,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.03
+      },
+      {
+        "start_yaw": 348,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.17
+      },
+      {
+        "start_yaw": 237,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.12
+      },
+      {
+        "start_yaw": 154,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.21
+      },
+      {
+        "start_yaw": 189,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.18
+      },
+      {
+        "start_yaw": 314,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.14
+      },
+      {
+        "start_yaw": 124,
+        "status": "accepted",
+        "yaw_err": 0.01,
+        "pitch_err": 0.04,
+        "confidence": 0.87,
+        "seconds": 2.04
+      }
+    ],
+    "rejection_cases": [
+      {
+        "case": "look-alike ridge (period 40 deg)",
+        "status": "rejected",
+        "accepted": false,
+        "yaw_err": -0.02,
+        "confidence": 0.16,
+        "reasons": "only 62% of skyline points fit; best candidate is not distinct (inlier share only 1.00x the second-best): look-alike ridge; combined confidence 0.16 <"
+      },
+      {
+        "case": "feature-poor flat skyline",
+        "status": "rejected",
+        "accepted": false,
+        "yaw_err": -13.47,
+        "confidence": 0.04,
+        "reasons": "best candidate is not distinct (inlier share only 1.00x the second-best): look-alike ridge; skyline is too flat to fix the heading (slope rms 0.000 de"
+      },
+      {
+        "case": "another place's terrain (Aizuwakamatsu skyline for an Azumino photo)",
+        "status": "rejected",
+        "accepted": false,
+        "yaw_err": -53.85,
+        "confidence": 0.52,
+        "reasons": "only 68% of skyline points fit; combined confidence 0.52 < 0.6"
+      },
+      {
+        "case": "85% of the skyline hidden",
+        "status": "rejected",
+        "accepted": false,
+        "yaw_err": -8.23,
+        "confidence": 0.08,
+        "reasons": "detected skyline covers only 15% of the image; best candidate is not distinct (inlier share only 1.00x the second-best): look-alike ridge; combined co"
+      }
+    ]
+  },
+  "peak_rss_mb": 1364.3,
+  "notes": "SYNTHETIC images only (same terrain as prediction unless stated); thresholds heuristic; no real-photo accuracy"
+}

@@ -1,0 +1,13 @@
+factor,status,dyaw,dpitch,droll,dfov_frac,fit_resid_rmse_px,vs_true_terrain_rmse_px,confidence
+none (reference),accepted,0.011,0.045,-0.021,0.0,0.83,0.83,0.81
+"terrain error 0.03 deg rms (smooth, 1 deg corr.)",accepted,0.001,0.049,-0.005,-0.0,1.03,0.83,0.78
+"terrain error 0.10 deg rms (smooth, 1 deg corr.)",accepted,-0.023,0.058,0.033,-0.001,2.09,0.98,0.74
+"terrain error 0.20 deg rms (smooth, 1 deg corr.)",accepted,-0.07,0.071,0.097,-0.002,3.87,1.49,0.68
+observer height off by +10 m (stage 3),accepted,0.013,0.089,0.019,0.0,0.93,0.93,0.75
+observer height off by +10 m (stage 4: dh free),accepted,-0.014,0.108,0.016,0.0,0.93,0.93,0.67
+observer height off by -10 m (stage 3),accepted,0.012,0.024,-0.021,0.0,0.94,0.94,0.78
+observer height off by -10 m (stage 4: dh free),accepted,-0.019,0.031,-0.023,-0.0,0.94,0.94,0.7
+lens distortion k1=-0.04 not modelled,accepted,-0.009,0.045,-0.018,-0.007,1.06,1.06,0.83
+lens distortion k1=-0.04 (stage 4: k1 free),accepted,-0.149,-0.352,-0.034,0.001,0.88,0.88,0.68
+detection bias +6 px (e.g. tree line above ridge),accepted,0.018,0.331,-0.021,0.0,0.83,0.83,0.81
+detection noise 6 px rms,rejected,-0.005,0.044,-0.012,0.005,6.17,6.17,0.68
