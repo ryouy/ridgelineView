@@ -15,7 +15,20 @@ from _build_phase2 import FIG_SETUP, FIG_SETUP_JA  # noqa: E402
 HERE = Path(__file__).parent
 
 # extra packages that Colab may lack (opencv/ipywidgets are normally pre-installed there)
-SETUP3 = SETUP + '''\
+SETUP3 = SETUP.replace('''    if _find_src() is None:
+        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, "/content/ridgelineView"], check=True)
+        os.chdir("/content/ridgelineView/research/notebooks")
+''', '''    if _find_src() is None:
+        import shutil
+        REPO_DIR = Path(os.environ.get("MV_REPO_DIR", "/content/ridgelineView"))
+        if (REPO_DIR / "research" / "src" / "mountview").exists():
+            subprocess.run(["git", "-C", str(REPO_DIR), "pull", "--ff-only"], check=False)        # reuse the existing clone and update it
+        else:
+            if REPO_DIR.exists(): shutil.rmtree(REPO_DIR)                                          # leftover of a failed clone (git exits with 128)
+            r_ = subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(REPO_DIR)], capture_output=True, text=True)
+            if r_.returncode: raise RuntimeError("git clone failed (check the network / the repository URL):\\n" + r_.stderr)
+        os.chdir(REPO_DIR / "research" / "notebooks")
+''') + '''\
 def _ensure(mod, pip_name):
     try:
         __import__(mod)
