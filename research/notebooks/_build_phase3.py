@@ -1324,7 +1324,8 @@ OBSERVER_GROUND_M = None        # None -> DEM
 CAMERA_HEIGHT_M = 1.5
 YAW, PITCH, ROLL = None, 0.0, 0.0    # None -> EXIF の撮影方向。無ければ 360° 探索
 F35_MM, HFOV_DEG = None, None        # None -> EXIF の 35mm 換算から推定
-MAX_DISTANCE_KM = 100
+MAX_DISTANCE_KM = 60            # 地形の計算範囲。重いと感じたら小さく
+ROBUST_VISIBILITY = False       # True: 山頂の可視判定を頑健化 (計算が約5倍)
 DETECTOR = "color_otsu"         # 08 の合成比較で良好だった検出器 (実写真では要再比較: 08b)
 STAGE = 3                       # 1 yaw,pitch / 2 +roll / 3 +画角
 ACCEPT_THRESHOLD = 0.6          # 信頼度の採用しきい値 (暫定: 合成画像での経験則)
@@ -1385,8 +1386,15 @@ display(HTML(f'<a target="_blank" href="https://maps.gsi.go.jp/#17/{lat0:.6f}/{l
         md("## 手順4: 地形データの取得 (撮影地点ごとに 1 回だけ。以降のスライダー操作では再計算しない)"),
         code("""\
 store = TileStore(cache_dir=CACHE_DIR)
+def mem_mb():
+    try:
+        import psutil, os as _os; return psutil.Process(_os.getpid()).memory_info().rss / 1e6
+    except Exception:
+        import resource; return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e3
 def terrain(lat, lon):
-    t = time.perf_counter(); r, p = labeled_panorama(lat, lon, observer_ground_m=OBSERVER_GROUND_M, camera_height_m=CAMERA_HEIGHT_M, max_distance_m=MAX_DISTANCE_KM * 1000, db_path=find_peak_db(SRC), store=store, robust=True)
+    print(f"地形の計算を開始 (範囲 {MAX_DISTANCE_KM} km)。初回は標高タイルの取得で数十秒〜数分かかることがあります。メモリ {mem_mb():.0f} MB", flush=True)
+    t = time.perf_counter(); r, p = labeled_panorama(lat, lon, observer_ground_m=OBSERVER_GROUND_M, camera_height_m=CAMERA_HEIGHT_M, max_distance_m=MAX_DISTANCE_KM * 1000, db_path=find_peak_db(SRC), store=store, robust=ROBUST_VISIBILITY,
+                           progress=lambda i, n, d: print(f"  距離帯 {i}/{n} (〜{d / 1000:.0f} km) 完了 {time.perf_counter() - t:.0f}s メモリ {mem_mb():.0f} MB", flush=True))
     return r, p, time.perf_counter() - t
 res, peaks, t_ter = terrain(lat0, lon0)
 az, el, dist, band = res.azimuth_deg, res.max_elev_deg, res.dist_at_max_m, res.band_max_elev_deg
@@ -1947,7 +1955,8 @@ HEADING_DEG = None              # 撮影方向(真北から時計回り)を手�
 MAGNETIC_DECLINATION_DEG = None # EXIF の方位が磁北基準のとき真北へ換算する偏角(東が正, 日本は約 -6〜-9, 会津周辺は西偏 約7度。国土地理院の地磁気値図で確認)
 PITCH, ROLL = 0.0, 0.0
 F35_MM, HFOV_DEG = None, None   # None -> EXIF の 35mm 換算から推定
-MAX_DISTANCE_KM = 100
+MAX_DISTANCE_KM = 60            # 地形の計算範囲。重いと感じたら小さく (磐梯山など近い山は 20-30 km で十分)
+ROBUST_VISIBILITY = False       # True: 山頂の可視判定を位置・標高の摂動で頑健化 (計算が約5倍)
 DETECTOR = "color_otsu"
 RUN_AUTO = False                # True: 自動位置合わせも実行して候補を比較表示
 PREVIEW_PX = 1400
@@ -2003,7 +2012,16 @@ acc = meta.get("gps_accuracy_m")
 print(f"撮影地点: {lat0:.6f}, {lon0:.6f} (出所: {obs_src}" + (f", GPS水平誤差 {acc:.0f} m" if acc else ", GPS誤差情報なし") + ")")
 display(HTML(f'<a target="_blank" href="https://maps.gsi.go.jp/#17/{lat0:.6f}/{lon0:.6f}/&base=std&ls=std&disp=1&vs=c1j0l0u0t0z0r0s0m0f0">国土地理院地図で撮影地点を確認</a>'))
 store = TileStore(cache_dir=CACHE_DIR)
-t0 = time.perf_counter(); res, peaks = labeled_panorama(lat0, lon0, observer_ground_m=OBSERVER_GROUND_M, camera_height_m=CAMERA_HEIGHT_M, max_distance_m=MAX_DISTANCE_KM * 1000, db_path=find_peak_db(SRC), store=store, robust=True); t_ter = time.perf_counter() - t0
+def mem_mb():
+    try:
+        import psutil, os as _os; return psutil.Process(_os.getpid()).memory_info().rss / 1e6
+    except Exception:
+        import resource; return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e3
+print(f"地形の計算を開始 (範囲 {MAX_DISTANCE_KM} km)。初回は標高タイルの取得で数十秒〜数分かかることがあります。メモリ使用量 {mem_mb():.0f} MB", flush=True)
+t0 = time.perf_counter()
+res, peaks = labeled_panorama(lat0, lon0, observer_ground_m=OBSERVER_GROUND_M, camera_height_m=CAMERA_HEIGHT_M, max_distance_m=MAX_DISTANCE_KM * 1000, db_path=find_peak_db(SRC), store=store, robust=ROBUST_VISIBILITY,
+                              progress=lambda i, n, d: print(f"  距離帯 {i}/{n} (〜{d / 1000:.0f} km) 完了  {time.perf_counter() - t0:.0f}s  メモリ {mem_mb():.0f} MB", flush=True))
+t_ter = time.perf_counter() - t0
 az, el, dist, band = res.azimuth_deg, res.max_elev_deg, res.dist_at_max_m, res.band_max_elev_deg
 print(f"地形 {t_ter:.1f}s | 観測地点の地面標高 {res.observer_ground_m:.1f} m (DEM) | 目の高さ {res.observer_height_m:.1f} m | 山岳 {len(peaks)} (可視 {sum(p['status']=='visible' for p in peaks)}, 判定不能 {sum(p['status']=='undetermined' for p in peaks)})")
 display(dem_bands_table(res.params))
