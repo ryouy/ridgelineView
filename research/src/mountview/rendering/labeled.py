@@ -23,8 +23,41 @@ _CJK_CANDIDATES = ["Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK 
                    "IPAGothic", "TakaoGothic", "Yu Gothic", "Meiryo", "MS Gothic", "AppleGothic"]
 
 
-def ensure_japanese_font(verbose=True):
-    """Select an installed CJK font for matplotlib; in Colab/Debian try to install Noto CJK once."""
+FONT_URLS = ("https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf",
+             "https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf")
+_FONT_STATE = {"name": None, "path": None}
+
+
+def _font_cache_file():
+    from pathlib import Path
+    return Path.home() / ".cache" / "mountview" / "fonts" / "NotoSansJP-Regular.otf"
+
+
+def _download_font(verbose=True):
+    """Fetch Noto Sans JP (SIL OFL, ~4.5 MB) once into ~/.cache/mountview/fonts. Returns the path or None."""
+    import urllib.request
+    f = _font_cache_file()
+    if f.exists() and f.stat().st_size > 1_000_000:
+        return f
+    f.parent.mkdir(parents=True, exist_ok=True)
+    for url in FONT_URLS:
+        try:
+            data = urllib.request.urlopen(url, timeout=30).read()
+            if len(data) > 1_000_000:
+                f.write_bytes(data)
+                return f
+        except Exception as e:  # pragma: no cover
+            if verbose:
+                print("font download failed:", url, type(e).__name__)
+    return None
+
+
+def ensure_japanese_font(verbose=True, download=True):
+    """Make Japanese text render everywhere (matplotlib AND PIL).
+
+    Order: (1) an installed CJK font, (2) Noto Sans JP downloaded once to ~/.cache/mountview/fonts and registered with
+    matplotlib (works in Colab without apt), (3) apt ``fonts-noto-cjk`` in Colab/Debian. Returns the matplotlib family name,
+    or None (then Japanese would render as boxes). The font file path for PIL is available via ``japanese_font_path()``."""
     import matplotlib
     from matplotlib import font_manager as fm
 
@@ -33,8 +66,19 @@ def ensure_japanese_font(verbose=True):
         return next((c for c in _CJK_CANDIDATES if c in names), None)
 
     name = find()
+    if name is None and download:
+        f = _download_font(verbose)
+        if f is not None:
+            try:
+                fm.fontManager.addfont(str(f))
+                name = fm.FontProperties(fname=str(f)).get_name()
+                _FONT_STATE["path"] = str(f)
+            except Exception as e:  # pragma: no cover
+                if verbose:
+                    print("could not register the downloaded font:", e)
     if name is None and "google.colab" in sys.modules and platform.system() == "Linux":
-        try:
+        try:  # pragma: no cover
+            subprocess.run(["apt-get", "-qq", "update"], capture_output=True)
             subprocess.run(["apt-get", "-qq", "install", "-y", "fonts-noto-cjk"], check=True, capture_output=True)
             fm._load_fontmanager(try_read_cache=False)
             name = find()
@@ -43,9 +87,24 @@ def ensure_japanese_font(verbose=True):
                 print("could not install a CJK font:", e)
     if name:
         matplotlib.rcParams["font.family"] = [name, "DejaVu Sans"]
+        _FONT_STATE["name"] = name
     elif verbose:
         print("WARNING: no Japanese font found; Japanese labels will render as boxes")
     return name
+
+
+def japanese_font_path():
+    """Path of a font file that can draw Japanese (for PIL ImageFont). Calls ensure_japanese_font() if needed; None if unavailable."""
+    from matplotlib import font_manager as fm
+    if _FONT_STATE["path"] is None:
+        name = ensure_japanese_font(verbose=False)
+        if name is None:
+            return None
+        try:
+            _FONT_STATE["path"] = fm.findfont(fm.FontProperties(family=name), fallback_to_default=False)
+        except Exception:
+            return None
+    return _FONT_STATE["path"]
 
 
 def distance_colors(n, near="#2f3e4e", far="#d5dde6"):

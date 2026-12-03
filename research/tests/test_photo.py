@@ -212,3 +212,27 @@ def test_overlay_photo_aspect_mismatch_rejected():
     with pytest.raises(ValueError):
         render_overlay(np.zeros((300, 900, 3), dtype=np.uint8), cam, az, el, [])
     render_overlay(np.zeros((450, 600, 3), dtype=np.uint8), cam, az, el, [])      # down-scaled preview of the same aspect is fine
+
+
+# ------------------------------------------------------------------ portrait photos and EXIF orientation (real-photo failure investigation)
+def test_portrait_phone_photo_with_exif_orientation_6_gets_the_right_intrinsics():
+    """A phone stores 4032x3024 pixels and tags Orientation=6 (rotate 90 deg clockwise to display). The upright image is 3024x4032."""
+    ex = make_exif(orientation=6, gps=GPS_AIZU, f35=26)
+    p = load_image(jpeg_bytes(w=403, h=302, exif=ex))                     # stored landscape, displayed portrait
+    assert p.stored_size == (403, 302) and p.size == (302, 403) and p.orientation_applied == 6
+    K, info, _ = estimate_intrinsics(p.meta, *p.size)
+    assert (K.image_width, K.image_height) == (302, 403)
+    assert K.focal_35mm_equiv() == pytest.approx(26.0)
+    assert K.hfov_deg < K.vfov_deg                                        # portrait: narrow horizontally, wide vertically
+    # the SAME lens held landscape sees the same two angles swapped, and fx is identical (square pixels, diagonal convention)
+    Kl, _, _ = estimate_intrinsics(p.meta, 403, 302)
+    assert Kl.fx == pytest.approx(K.fx) and Kl.hfov_deg == pytest.approx(K.vfov_deg, abs=1e-9) and Kl.vfov_deg == pytest.approx(K.hfov_deg, abs=1e-9)
+
+
+def test_downscaled_portrait_photo_keeps_the_field_of_view():
+    ex = make_exif(orientation=6, gps=GPS_AIZU, f35=26)
+    full = load_image(jpeg_bytes(w=800, h=600, exif=ex))
+    small = load_image(jpeg_bytes(w=800, h=600, exif=ex), max_pixels=100_000)
+    Kf, _, _ = estimate_intrinsics(full.meta, *full.size); Ks, _, _ = estimate_intrinsics(small.meta, *small.size)
+    assert Ks.hfov_deg == pytest.approx(Kf.hfov_deg, abs=0.05) and Ks.vfov_deg == pytest.approx(Kf.vfov_deg, abs=0.05)     # integer pixel sizes change the aspect by ~0.1%
+    assert Ks.fx < Kf.fx                                                  # fewer pixels, same angles

@@ -20,7 +20,7 @@ iPhoneのカメラを山に向けるだけで、稜線・山名・標高・距�
 | 実景評価の準備（撮影記録・アノテーション） | [benchmarks/real_photos/README.md](benchmarks/real_photos/README.md) |
 
 ## 技術検証ノートブック
-Colab での動作: **01〜05 と 13 は開発者が Colab 上で正常動作を確認済み**（報告）。05b・06〜09・09b・08b・11・14 は Colab 上では**未確認**（ローカルで実行確認。08b の SegFormer はローカルでも実行確認したが、Colab では未確認）。
+Colab での動作: **01〜05 と 13 は開発者が Colab 上で正常動作を確認済み**（報告）。05b・06〜09・09b・08b・11・14・15 は Colab 上では**未確認**（ローカルで実行確認。08b の SegFormer はローカルでも実行確認したが、Colab では未確認）。
 
 | # | ノートブック | Colab |
 |---|---|---|
@@ -39,8 +39,9 @@ Colab での動作: **01〜05 と 13 は開発者が Colab 上で正常動作を
 | 11 | [山頂の過小評価と対策（人工地形）](research/notebooks/11_peak_underestimation.ipynb) | [Open in Colab](https://colab.research.google.com/github/ryouy/ridgelineView/blob/main/research/notebooks/11_peak_underestimation.ipynb) |
 | 13 | [山名付き360度パノラマ](research/notebooks/13_labeled_panorama_demo.ipynb) | [Open in Colab](https://colab.research.google.com/github/ryouy/ridgelineView/blob/main/research/notebooks/13_labeled_panorama_demo.ipynb) |
 | 14 | [写真解析の統合デモ](research/notebooks/14_photo_alignment_demo.ipynb) | [Open in Colab](https://colab.research.google.com/github/ryouy/ridgelineView/blob/main/research/notebooks/14_photo_alignment_demo.ipynb) |
+| 15 | [実写真のデバッグ: 中間結果・手動位置合わせ・山頂対応](research/notebooks/15_manual_and_summit_alignment.ipynb) | [Open in Colab](https://colab.research.google.com/github/ryouy/ridgelineView/blob/main/research/notebooks/15_manual_and_summit_alignment.ipynb) |
 
-10・12 は未作成（大気屈折の実験、ほか）。07・14 は写真をアップロードして使う。**実写真は未評価**で、08/09/09b/14 の数値は合成画像（人工）によるアルゴリズム確認です。**実写真の検証は 14 から始める**（手順は [benchmarks/real_photos/README.md](benchmarks/real_photos/README.md)）。
+10・12 は未作成（大気屈折の実験、ほか）。07・14 は写真をアップロードして使う。**実写真は未評価**で、08/09/09b/14 の数値は合成画像（人工）によるアルゴリズム確認です。**実写真で稜線が一致しないときは 15 で原因を調べる**（デバッグ情報・中間結果・手動合わせ・山頂対応）。通常の検証は 14（手順は [benchmarks/real_photos/README.md](benchmarks/real_photos/README.md)）。
 
 ## ローカルでの実行
 ```bash

@@ -83,3 +83,54 @@ def register_colab_callback(store: dict, callback="mv_save_annotation"):
         store["json"] = data
     output.register_callback(callback, _cb)
     return True
+
+
+# ---------------------------------------------------------------- summit correspondence tool
+def summit_click_html(image, candidates, *, max_width=1000, callback="mv_save_summits") -> str:
+    """Click a distinctive summit in the photo, choose which database peak it is, repeat. 'Save' returns the pairs.
+
+    candidates: list of dicts(index, name, elevation_m, distance_m, az_deg, el_deg, u, v) where (u, v) is where the peak WOULD
+    appear with the current camera (full-resolution pixels; may be outside the image). They are drawn as small hollow circles
+    with names so you can see how far the prediction is from reality; the drop-down lists every candidate by name."""
+    import json as _json
+    im = image.copy(); W0, H0 = im.size
+    if im.size[0] > max_width:
+        im = im.resize((max_width, round(H0 * max_width / W0)))
+    buf = io.BytesIO(); im.convert("RGB").save(buf, "JPEG", quality=85)
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    cw, ch = im.size
+    cand_json = _json.dumps([{k: (None if v is None else (round(v, 3) if isinstance(v, float) else v)) for k, v in c.items()} for c in candidates], ensure_ascii=False)
+    opts = "".join(f'<option value="{c["index"]}">{c["name"]} ({c["elevation_m"]:.0f} m, {c["distance_m"] / 1000:.1f} km)</option>' for c in sorted(candidates, key=lambda c: -(c["elevation_m"] or 0)))
+    return f"""
+<div style="font-family:sans-serif">
+<div style="margin:4px 0">1) 山のドロップダウンを選ぶ → 2) 写真上でその山の<b>頂上</b>をクリック → 繰り返す。 <select id="msel">{opts}</select>
+<button id="mu">Undo</button> <button id="mx">Clear</button> <button id="mg">Show predicted peaks</button> <button id="ms">Save</button> <span id="mm" style="color:#555"></span></div>
+<canvas id="mc" width="{cw}" height="{ch}" style="border:1px solid #888;cursor:crosshair;max-width:100%"></canvas>
+<ol id="ml" style="font-size:13px"></ol><textarea id="mj" style="display:none;width:100%;height:5em"></textarea></div>
+<script>
+(function() {{
+  const W0={W0}, H0={H0}, cw={cw}, ch={ch}, sc=W0/cw, C={cand_json};
+  const cv=document.getElementById('mc'), ctx=cv.getContext('2d'), msg=document.getElementById('mm'), sel=document.getElementById('msel');
+  const img=new Image(); img.src='data:image/jpeg;base64,{b64}'; let pairs=[], showPred=false;
+  function draw() {{
+    ctx.drawImage(img,0,0);
+    if(showPred) C.forEach(c=>{{ if(c.u===null) return; const x=c.u/sc, y=c.v/sc; if(x<-50||x>cw+50||y<-50||y>ch+50) return;
+      ctx.strokeStyle='rgba(255,230,0,0.9)'; ctx.beginPath(); ctx.arc(x,y,6,0,6.3); ctx.stroke(); ctx.fillStyle='rgba(255,230,0,0.95)'; ctx.font='13px sans-serif'; ctx.fillText(c.name,x+8,y-6); }});
+    pairs.forEach((p,i)=>{{ const x=p.x/sc, y=p.y/sc; ctx.strokeStyle='#ff00dc'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke();
+      ctx.fillStyle='#ff00dc'; ctx.font='14px sans-serif'; ctx.fillText((i+1)+' '+p.name,x+12,y-8); }});
+    document.getElementById('ml').innerHTML=pairs.map(p=>'<li>'+p.name+' &nbsp; pixel ('+p.x.toFixed(0)+', '+p.y.toFixed(0)+')</li>').join(''); }}
+  img.onload=draw;
+  cv.onclick=e=>{{ const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cw/r.width*sc, y=(e.clientY-r.top)*ch/r.height*sc; const i=parseInt(sel.value); const c=C.find(q=>q.index===i);
+    pairs.push({{x:x,y:y,peak_index:i,name:c.name}}); draw(); msg.textContent=pairs.length+' pairs'; }};
+  document.getElementById('mu').onclick=()=>{{ pairs.pop(); draw(); }}; document.getElementById('mx').onclick=()=>{{ pairs=[]; draw(); }};
+  document.getElementById('mg').onclick=()=>{{ showPred=!showPred; draw(); }};
+  document.getElementById('ms').onclick=()=>{{ const d=JSON.stringify({{pairs:pairs,width:W0,height:H0}});
+    if(window.google && google.colab) {{ google.colab.kernel.invokeFunction('{callback}',[d],{{}}); msg.textContent='saved to Python ('+pairs.length+' pairs)'; }}
+    else {{ const t=document.getElementById('mj'); t.style.display='block'; t.value=d; msg.textContent='copy this JSON into parse_summit_pairs()'; }} }};
+}})();
+</script>"""
+
+
+def parse_summit_pairs(text) -> list:
+    d = json.loads(text)
+    return [dict(x=float(p["x"]), y=float(p["y"]), peak_index=int(p["peak_index"])) for p in d["pairs"]]

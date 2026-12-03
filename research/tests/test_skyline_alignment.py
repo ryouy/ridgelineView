@@ -256,3 +256,70 @@ def test_evaluate_by_kind_counts_detections_inside_hidden_ranges():
     r = evaluate_by_kind(det, ann, TRUE.intrinsics.fx)
     assert r["cloud"]["valid_detection_share"] > 0.95 and r["cloud"]["wrong_share_of_valid_with_estimate"] > 0.95
     assert r["tree"]["valid_detection_share"] == 0.0 and r["tree"]["wrong_share_of_valid_with_estimate"] is None
+
+
+# ------------------------------------------------------------------ regression: failures seen on the first REAL photo
+def _real_like_photo(seed=0, W=900, H=700, wires=True, haze=True):
+    """Sky gradient + a hazy brighter band right above the ridge + three parallel low-contrast wires + a pole; JPEG-compressed."""
+    import cv2
+    r = np.random.default_rng(seed)
+    xs = np.arange(W)
+    ridge = 430 + 35 * np.sin(xs / 140.0) + 18 * np.sin(xs / 37.0 + 1.0)
+    img = np.zeros((H, W, 3), np.float32)
+    for y in range(H):
+        t = y / H
+        img[y] = np.array([80, 140, 235]) * (1 - t) + np.array([150, 190, 240]) * t          # sky gets lighter toward the horizon
+    yy = np.arange(H)[:, None]
+    if haze:
+        band = np.clip(1 - (ridge[None, :] - yy) / 28.0, 0, 1) * (yy < ridge[None, :])         # 28 px haze band above the ridge
+        img += band[..., None] * np.array([26.0, 18.0, 6.0])
+    ground = yy >= ridge[None, :]
+    img[ground.repeat(3, axis=2) if False else np.broadcast_to(ground[..., None], img.shape)] = 0
+    img = np.where(ground[..., None], (np.array([70, 80, 75]) + r.normal(0, 14, (H, W, 3))).clip(0, 255), img)
+    out = np.clip(img, 0, 255).astype(np.uint8)
+    if wires:
+        for y0, dy in ((300, 14), (309, 12), (322, 18)):
+            cv2.line(out, (0, y0), (W - 1, y0 + dy), (70, 90, 120), 2, cv2.LINE_AA)
+        cv2.line(out, (500, 120), (503, 690), (205, 205, 210), 5, cv2.LINE_AA)                  # a pale pole crossing the whole scene
+    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(out, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 70])
+    return Image.fromarray(cv2.cvtColor(cv2.imdecode(buf, 1), cv2.COLOR_BGR2RGB)), ridge
+
+
+@pytest.mark.parametrize("name", ["color_otsu", "region_dp"])
+def test_wires_pole_and_haze_band_do_not_pull_the_skyline_off_the_ridge(name):
+    img, ridge = _real_like_photo()
+    det = DETECTORS[name](img)
+    ok = det.valid
+    err = det.y[ok] - ridge[ok]
+    assert det.coverage > 0.8
+    assert np.median(np.abs(err)) < 3.5 and np.mean(np.abs(err) > 12) < 0.08, (np.median(np.abs(err)), np.mean(np.abs(err) > 12))
+    assert not (np.abs(err) > 60).any()                      # never locks onto a wire (>100 px above the ridge) or the pole top
+
+
+def test_narrow_spike_removal_keeps_real_summits():
+    from mountview.skyline.detection import remove_narrow_spikes
+    x = np.arange(1000.0)
+    y = 500 + 0 * x
+    y[300:312] = 300                                         # a 12-column pole top sticking 200 px above the ridge
+    y[600:680] = 500 - 120 * np.sin(np.linspace(0, np.pi, 80))  # an 80-column summit
+    y[800:830] = 500 - 25 * np.sin(np.linspace(0, np.pi, 30))   # a 30-column pointed knob rising 25 px: a real (small) summit
+    out = remove_narrow_spikes(y, ref_h=700.0)
+    assert out[305] > 480                                    # pole top removed
+    assert out[640] < 400 and abs(out[640] - y[640]) < 1e-9  # big summit untouched
+    assert np.allclose(out[800:830], y[800:830])             # small summit untouched
+
+
+def test_full_circle_retry_recovers_a_heading_that_is_far_outside_the_search_range():
+    """Needs a NON-periodic skyline (like real terrain): a sum of sines has look-alike headings and is correctly refused."""
+    from scipy.ndimage import gaussian_filter1d
+    from mountview.photo_alignment import auto_align
+    r = np.random.default_rng(5)
+    el = 3 + gaussian_filter1d(np.cumsum(r.normal(0, 0.35, AZ.size)), 12, mode="wrap") * 0.6
+    el = el - el.mean() + 3 + 0.8 * gaussian_filter1d(r.normal(0, 1, AZ.size), 3, mode="wrap")
+    img, truth, _ = make(TRUE, el=el, noise_sigma=2.0, haze=0.2)
+    cam0 = Camera(Intrinsics.from_hfov(W, H, 60.0), Attitude(31.0 + 100.0, 3.0, 0.0))             # heading 100 degrees off: outside +-25
+    prior = dict(yaw=12, pitch=8, roll=6, fov_frac=0.15)
+    plain = auto_align(img, cam0, AZ, el, prior_sigma=prior)
+    assert not plain.accepted                                                                       # the local search cannot find it
+    retry = auto_align(img, cam0, AZ, el, prior_sigma=prior, retry_full_circle_if_rejected=True)
+    assert retry.accepted and abs(retry.camera.attitude.yaw_deg - 31.0) < 0.5 and "360-degree" in retry.reasons[0]

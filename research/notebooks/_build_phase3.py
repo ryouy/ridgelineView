@@ -1337,7 +1337,7 @@ from mountview.photo_alignment import auto_align
 from mountview.rendering.overlay import figure_to_array, figure_to_png, render_overlay, render_layers_rgba
 from mountview.terrain.diagnostics import missing_azimuth_ranges, near_field_segments, near_field_weights
 from mountview.skyline import DETECTORS
-from mountview.evaluation.photo_report import build_photo_report, errors_vs_annotation, save_report, summary_row
+from mountview.evaluation.photo_report import build_photo_report, errors_vs_annotation, save_report, summary_row\nfrom mountview.notebook_ui import ManualAligner\nfrom mountview.debug_view import debug_table, dem_bands_table, geometry_selfcheck, heading_report, peak_table
 photo = None; PHOTO_ID = None; SYN = False; FILENAME = None
 try:
     if PHOTO_PATH:
@@ -1409,9 +1409,20 @@ display(pd.DataFrame(prov, columns=["parameter", "initial value", "source"])); [
 cam0 = Camera(K0, Attitude(yaw0, PITCH, ROLL))
 prior = None if FULL_CIRCLE else dict(yaw=prior_yaw, pitch=8.0, roll=6.0, fov_frac=0.15)
 """),
+        md("## デバッグ情報 (撮影地点・観測高度・DEM・カメラ・方位の基準・値の出所) と幾何の自己点検\n計算した稜線が実景とずれるとき、まずここを見る。**EXIF の撮影方向が磁北基準・コンパス誤差で数度〜十数度ずれる**ことが多い。縦向き写真では水平画角が小さく、垂直画角が大きい。"),
+        code("""\
+hr = heading_report(meta.values, meta.source, None)
+print("撮影方向(EXIF):", hr["heading_deg"], "基準:", hr["ref"], "| 真北への換算後:", hr["true_heading_deg"]); [print("  -", n) for n in hr["notes"]]
+sc = geometry_selfcheck(cam0)
+display(pd.DataFrame([dict(check=n, ok="OK" if ok else "FAIL", detail=d) for n, ok, d in sc]))
+assert all(ok for _, ok, _ in sc), "the camera model failed a self-check: this is a code bug, not a photo problem"
+display(dem_bands_table(res.params))
+display(debug_table(cam=cam0, cam_label="initial", observer=(lat0, lon0), observer_source=obs_src, ground_m=float(res.observer_ground_m), camera_height_m=CAMERA_HEIGHT_M, dem_note="GSI elevation tiles", provenance=prov, meta=None if SYN else meta))
+print("各山岳が初期カメラで画像のどこに写る予定か (画像の外でも表示。全体が同じ向きにずれていれば方位誤差):"); display(peak_table(cam0, peaks).head(12))
+"""),
         md("## 手順5-6: 稜線抽出 → 自動位置合わせ → 信頼度で採否\n近傍地形は一律に除外せず、**DEM の不確かさに応じた連続的な重み**で影響を下げる(後の「近傍地形」の節で詳細)。"),
         code("""\
-out = auto_align(photo.image, cam0, az, el, dist_m=dist, detector=DETECTOR, stage=STAGE, full_circle=FULL_CIRCLE, prior_sigma=prior, accept_threshold=ACCEPT_THRESHOLD, near_field_sigma_h_m=NEAR_FIELD_SIGMA_H_M)
+out = auto_align(photo.image, cam0, az, el, dist_m=dist, detector=DETECTOR, stage=STAGE, full_circle=FULL_CIRCLE, prior_sigma=prior, accept_threshold=ACCEPT_THRESHOLD, near_field_sigma_h_m=NEAR_FIELD_SIGMA_H_M, retry_full_circle_if_rejected=True)
 out_nw = auto_align(photo.image, cam0, az, el, dist_m=dist, detection=out.detection, stage=STAGE, full_circle=FULL_CIRCLE, prior_sigma=prior, accept_threshold=ACCEPT_THRESHOLD) if NEAR_FIELD_SIGMA_H_M else None   # same detection, no near-field weighting
 print("status:", out.status.upper(), "| confidence:", None if out.confidence is None else round(out.confidence["overall"], 2), "| detect %.2fs align %.2fs" % (out.seconds.get("detect", 0), out.seconds.get("align", 0)))
 for r_ in out.reasons: print("  reason:", r_)
@@ -1447,6 +1458,7 @@ def terrain_only(cam):
 est = out.estimated_camera or cam0
 cam_man = MANUAL["cam"] or cam_final
 def seven_panel():
+    if "sync_manual" in globals(): sync_manual()
     cam_man = MANUAL["cam"] or cam_final
     fig, axs = plt.subplots(2, 4, figsize=(24, 10.2)); axs = axs.ravel(); d = out.detection; x = np.arange(d.width); ok = d.valid
     axs[0].imshow(prev); axs[0].set_title("1. original")
@@ -1508,43 +1520,13 @@ if NEAR_FIELD_SIGMA_H_M:
 else:
     print("近傍の重みは無効 (NEAR_FIELD_SIGMA_H_M=None)")
 """),
-        md("## 手順8: 手動調整 (地形は再計算しない)\n方位・仰角・ロール・画角・焦点距離(35mm換算)・観測高度・レンズ歪み・稜線の透明度/太さ・山名の表示。**観測高度は一次近似**(遠方地形の仰角が -高さ/距離 だけ下がる。正確には地形の再取得が必要)。**スマホの写真は端末側で歪み補正済みのことが多く、歪みの既定は 0**。"),
+        md("## 手順8: 手動調整 (自動補正なし・ドラッグでほぼリアルタイムに再投影・地形は再計算しない)\n**黄 = DEM の稜線 / シアン = 写真から検出した稜線**。まず黄線を写真の山の稜線に重ねる。画角と焦点距離は連動。**観測高度は一次近似**。スマホの写真は端末側で歪み補正済みのことが多く、歪みの既定は 0。山頂を使った位置合わせは `15_manual_and_summit_alignment.ipynb`。"),
         code("""\
 start = cam_final if out.accepted else (out.estimated_camera or cam0)
-ST = dict(continuous_update=False, layout=W.Layout(width="380px"), style={"description_width": "88px"})
-def sl(n, v, lo, hi, st): return W.FloatSlider(value=v, min=lo, max=hi, step=st, description=n, readout_format=".2f", **ST)
-yw, pt, rl = sl("方位 yaw", start.attitude.yaw_deg % 360, 0, 360, 0.05), sl("仰角 pitch", start.attitude.pitch_deg, -30, 60, 0.05), sl("ロール roll", start.attitude.roll_deg, -45, 45, 0.05)
-hf = sl("画角 hfov", round(start.intrinsics.hfov_deg, 2), 5, 140, 0.1); fm = sl("焦点距離 f35", round(start.intrinsics.focal_35mm_equiv(), 2), 8, 400, 0.1)
-dh_s = sl("観測高度 +m", 0.0, -30, 60, 0.5)
-k1, k2, p1, p2 = sl("歪み k1", 0, -0.3, 0.3, 0.002), sl("歪み k2", 0, -0.2, 0.2, 0.002), sl("歪み p1", 0, -0.02, 0.02, 0.0002), sl("歪み p2", 0, -0.02, 0.02, 0.0002)
-alpha_s, lw_s = sl("稜線の透明度", 0.95, 0.1, 1, 0.05), sl("稜線の太さ px", 0.0, 0, 8, 0.25)
-names_c = W.Checkbox(value=True, description="山名を表示"); labels_c = W.Checkbox(value=True, description="山名ラベル")
-busy = {"v": False}
-def sync_from_hfov(*_):
-    if busy["v"]: return
-    busy["v"] = True; fm.value = round(Intrinsics.from_hfov(W_, H_, hf.value).focal_35mm_equiv(), 2); busy["v"] = False
-def sync_from_f35(*_):
-    if busy["v"]: return
-    busy["v"] = True; hf.value = round(Intrinsics.from_focal_35mm(W_, H_, fm.value).hfov_deg, 2); busy["v"] = False
-hf.observe(sync_from_hfov, names="value"); fm.observe(sync_from_f35, names="value")
-status = W.HTML(); img_w = W.Image(format="png", layout=W.Layout(max_width="100%")); save_b = W.Button(description="結果を保存", button_style="success")
-def cur_cam():
-    K = Intrinsics.from_hfov(W_, H_, hf.value); d_ = None if not (k1.value or k2.value or p1.value or p2.value) else BrownConrady(k1.value, k2.value, p1.value, p2.value)
-    return Camera(K, Attitude(yw.value, pt.value, rl.value), d_)
-touched = {"v": False}
-def redraw(*_, user=True):
-    c = cur_cam()
-    if user or touched["v"]: MANUAL["cam"] = c; MANUAL["dh"] = dh_s.value; touched["v"] = True       # only a real slider move counts as a manual adjustment
-    img_w.value = figure_to_png(render_overlay(prev, c, az, height_adjusted(dh_s.value)[0], height_adjusted(dh_s.value)[1] if labels_c.value else [], max_px=PREVIEW_PX, sky_alpha=alpha_s.value, sky_width_px=(lw_s.value or None), show_names=names_c.value, title="manual", font_px=PREVIEW_PX / 70, attribution=ATTR))
-    status.value = f"HFOV {c.intrinsics.hfov_deg:.1f}° VFOV {c.intrinsics.vfov_deg:.1f}° | f35 {c.intrinsics.focal_35mm_equiv():.1f} mm | 観測高度 {dh_s.value:+.1f} m (一次近似) | 地形は再計算していません"
-for w_ in (yw, pt, rl, hf, fm, dh_s, k1, k2, p1, p2, alpha_s, lw_s, names_c, labels_c): w_.observe(lambda *_: redraw(user=True), names="value")
-def on_save(_):
-    c = cur_cam(); MANUAL["cam"] = c; MANUAL["dh"] = dh_s.value; touched["v"] = True; f_ = render_overlay(photo.image, c, az, height_adjusted(dh_s.value)[0], height_adjusted(dh_s.value)[1], max_px=2400, sky_alpha=alpha_s.value, sky_width_px=(lw_s.value or None), show_names=names_c.value, title=None, attribution=ATTR); f_.savefig(OUT / "final_manual.png", dpi=f_.dpi)
-    save_adjustment(OUT / "adjustment.json", adjustment_dict(PHOTO_ID, (lat0, lon0), c, observer_ground_m=float(res.observer_ground_m), camera_height_m=CAMERA_HEIGHT_M, image_size=[W_, H_], provenance=dict((k, dict(value=str(v), source=s_)) for k, v, s_ in prov),
-                    method="manual-after-" + out.status, notes="adjusted pose is NOT ground truth", extra=dict(observer_height_offset_m=dh_s.value, observer_height_is_first_order_approx=True, synthetic=SYN))); status.value = f"保存しました: {OUT}"
-save_b.on_click(on_save)
-display(W.VBox([W.HBox([W.VBox([yw, pt, rl, hf, fm, dh_s]), W.VBox([k1, k2, p1, p2, alpha_s, lw_s, names_c, labels_c, save_b])]), status, img_w]))
-redraw(user=False)
+ui = ManualAligner(photo.image, start, az, el, dist, peaks, detection=out.detection, auto_cam=out.estimated_camera, max_px=PREVIEW_PX)
+ui.display()
+def sync_manual():
+    MANUAL["cam"] = ui.camera if ui.touched else None; MANUAL["dh"] = ui.dh.value
 """),
         md("## 正解注釈 (任意だが、精度を知るには必須)\n人手で稜線をクリックして正解を作る(08 と同じツール)。雲・樹木・建物などで隠れた範囲は**種別を選んで範囲指定**する。保存した注釈で、補正前・自動補正後・手動調整後の**稜線誤差(px・度)**が計算される。注釈が無ければ精度は「不明」と記録される。"),
         code("""\
@@ -1575,6 +1557,7 @@ else:
 """),
         md("## 評価記録の保存 (写真ごと)"),
         code("""\
+if "sync_manual" in globals(): sync_manual()
 cam_applied_manual = MANUAL["cam"]
 near_info = [] if not NEAR_FIELD_SIGMA_H_M else [{k: v for k, v in g.items()} for g in near_field_segments(res, f_px, s_px, NEAR_FIELD_SIGMA_H_M, 0.5, peaks=peaks)]
 user_specified = dict(OBSERVER=OBSERVER, OBSERVER_GROUND_M=OBSERVER_GROUND_M, CAMERA_HEIGHT_M=CAMERA_HEIGHT_M, YAW=YAW, PITCH=PITCH, ROLL=ROLL, F35_MM=F35_MM, HFOV_DEG=HFOV_DEG, MAX_DISTANCE_KM=MAX_DISTANCE_KM, DETECTOR=DETECTOR, STAGE=STAGE,
@@ -1915,7 +1898,255 @@ print("saved", path)
     ])
 
 
-BUILDERS = {"06": ("06_camera_projection.ipynb", nb06), "07": ("07_photo_overlay.ipynb", nb07), "11": ("11_peak_underestimation.ipynb", nb11), "05b": ("05b_visibility_boundary_cases.ipynb", nb05b), "08": ("08_skyline_detection.ipynb", nb08), "08b": ("08b_segformer_comparison.ipynb", nb08b), "09": ("09_automatic_alignment.ipynb", nb09), "09b": ("09b_confidence_calibration_holdout.ipynb", nb09b), "14": ("14_photo_alignment_demo.ipynb", nb14)}
+def nb15():
+    return nb([
+        md("""# 15. 実写真のデバッグ: 中間結果・手動位置合わせ・山頂対応
+
+実写真で「計算した稜線が実景と一致しない」ときの**原因調査用**ノートブック。自動位置合わせは**既定で無効**。まず**手動で一致させられるか**を確認し、できなければ地形計算・観測地点・カメラ投影モデルを疑う。
+
+## 流れ
+1. 写真・EXIF・撮影地点・使った DEM・カメラ内部パラメータ・値の出所を**一覧表示**(デバッグ情報)
+2. 幾何の**自己点検**(縦向き・画角・回転の正負・方位の基準・リサイズ/クロップ/ズーム)
+3. **中間結果を個別に**表示: ①元写真 ②360°山名付きパノラマ ③カメラ画角に対応する範囲 ④透視投影した地形のみ ⑤写真から検出した稜線 ⑥補正前の重ね合わせ ⑦自動補正後 ⑧手動補正後
+4. **手動調整**(Yaw・Pitch・Roll・画角・観測高度をドラッグ。数十 ms で再投影。大きな画像を常時表示)
+5. **山頂を使った位置合わせ**(写真上で山頂をクリック → データベースの山を指定 → 方位・仰角・ロール・画角を推定。稜線マッチングとは独立)
+6. (任意) 自動位置合わせ — 候補を比較表示
+7. **最終画像**はデバッグ表示と分離して出力(細い稜線・控えめなラベル)
+
+## 色の約束
+**黄 = DEM から計算した稜線 / シアン = 写真から検出した稜線 / マゼンタ = クリックした山頂**。
+
+## 注意
+* 正解注釈が無い限り精度は分からない。手動で合わせた姿勢は真値ではない(DEM・観測点・高度・歪みの誤差を吸収する)。
+* 個人写真は GitHub に保存しない(Colab ではメモリ上。出力先 `research/results/user/` は .gitignore 済み)。
+* 合成写真(写真が無いとき)での動作確認は実景の精度ではない。"""),
+        md("## セットアップ"), code(SETUP3), code(FIG_SETUP_JA),
+        md("## パラメータ"),
+        code("""\
+#@title Parameters
+PHOTO_PATH = None               # 例: "/content/drive/MyDrive/IMG_0001.HEIC"。None: Colab ならアップロード、無ければ合成写真
+UPLOAD_IN_COLAB = True
+DEMO_SCENARIO = "heading_off"   # 合成写真のみ: good | heading_off(磁北・コンパス誤差で方位が約15度ずれた写真)
+OBSERVER = None                 # (緯度, 経度)。None -> EXIF の GPS
+OBSERVER_GROUND_M = None        # None -> DEM
+CAMERA_HEIGHT_M = 1.5
+HEADING_DEG = None              # 撮影方向(真北から時計回り)を手で指定。None -> EXIF の値(無ければ 0 + 要手動)
+MAGNETIC_DECLINATION_DEG = None # EXIF の方位が磁北基準のとき真北へ換算する偏角(東が正, 日本は約 -6〜-9, 会津周辺は西偏 約7度。国土地理院の地磁気値図で確認)
+PITCH, ROLL = 0.0, 0.0
+F35_MM, HFOV_DEG = None, None   # None -> EXIF の 35mm 換算から推定
+MAX_DISTANCE_KM = 100
+DETECTOR = "color_otsu"
+RUN_AUTO = False                # True: 自動位置合わせも実行して候補を比較表示
+PREVIEW_PX = 1400
+MAX_PIXELS = 24_000_000
+"""),
+        md("## 1. 写真と EXIF (向きの扱いを含む)"),
+        code("""\
+import numpy as np, pandas as pd, time, json, math
+from IPython.display import display, HTML, Image as IPImage
+import matplotlib.pyplot as plt
+from mountview.dem import TileStore
+from mountview.pipeline import find_peak_db, labeled_panorama
+from mountview.projection import Attitude, Camera, Intrinsics, view_azimuth_range, project_az_el, skyline_columns
+from mountview.photo import PhotoError, PhotoMeta, estimate_intrinsics, load_image
+from mountview.photo.synthetic import render_synthetic_photo
+from mountview.photo_alignment import PhotoAlignment, auto_align
+from mountview.skyline import DETECTORS
+from mountview.debug_view import camera_summary, debug_table, dem_bands_table, fov_footprint, geometry_selfcheck, heading_report, peak_table
+from mountview.rendering.fast_overlay import FastOverlay
+from mountview.rendering.labeled import render_panorama, ensure_japanese_font
+from mountview.rendering.overlay import figure_to_png, render_overlay
+from mountview.rendering.final_image import export_final_image
+from mountview.notebook_ui import ManualAligner
+from mountview.alignment.summit_alignment import Correspondence, estimate_pose_from_summits
+from mountview.alignment.errors import skyline_errors
+ensure_japanese_font()
+photo = None; PHOTO_ID = None; SYN = False; FILENAME = None
+try:
+    if PHOTO_PATH:
+        photo = load_image(PHOTO_PATH, max_pixels=MAX_PIXELS); PHOTO_ID = Path(PHOTO_PATH).stem; FILENAME = Path(PHOTO_PATH).name
+    elif "google.colab" in sys.modules and UPLOAD_IN_COLAB:
+        from google.colab import files
+        print("写真を 1 枚選択してください (Colab のメモリ上のみ。GitHub には保存されません)")
+        up = files.upload(); name, data = next(iter(up.items())); photo = load_image(data, max_pixels=MAX_PIXELS); PHOTO_ID = Path(name).stem; FILENAME = name
+except PhotoError as e:
+    raise SystemExit(f"画像を読み込めません: {e}")
+if photo is None:
+    SYN = True; PHOTO_ID = f"synthetic_{DEMO_SCENARIO}"; print(f"写真が無いため合成写真(シナリオ: {DEMO_SCENARIO})で実行します。実景ではありません。"); meta = PhotoMeta()
+else:
+    meta = photo.meta
+    print(f"保存されていた画像サイズ {photo.stored_size} -> EXIF Orientation={photo.orientation_applied} を適用した向き補正後 {photo.size}  (以降の座標・画角は向き補正後の画像のもの)")
+    display(pd.DataFrame([dict(item=k, value=v, source=meta.source.get(k)) for k, v in meta.values.items()])); [print("warning:", w) for w in meta.warnings]
+OUT = Path(RESULTS_DIR) / "user" / PHOTO_ID; OUT.mkdir(parents=True, exist_ok=True)
+"""),
+        md("## 2. 撮影地点・地形・使った DEM"),
+        code("""\
+SYN_OBS = (37.4877, 139.9299)
+if SYN: meta.set("lat", SYN_OBS[0], "exif"); meta.set("lon", SYN_OBS[1], "exif")
+if OBSERVER is not None: lat0, lon0 = OBSERVER; obs_src = "user"
+elif meta.get("lat") is not None: lat0, lon0 = meta.get("lat"), meta.get("lon"); obs_src = "exif"
+else: raise SystemExit("撮影地点が不明です: EXIF に GPS がありません。OBSERVER = (緯度, 経度) を指定してください。")
+acc = meta.get("gps_accuracy_m")
+print(f"撮影地点: {lat0:.6f}, {lon0:.6f} (出所: {obs_src}" + (f", GPS水平誤差 {acc:.0f} m" if acc else ", GPS誤差情報なし") + ")")
+display(HTML(f'<a target="_blank" href="https://maps.gsi.go.jp/#17/{lat0:.6f}/{lon0:.6f}/&base=std&ls=std&disp=1&vs=c1j0l0u0t0z0r0s0m0f0">国土地理院地図で撮影地点を確認</a>'))
+store = TileStore(cache_dir=CACHE_DIR)
+t0 = time.perf_counter(); res, peaks = labeled_panorama(lat0, lon0, observer_ground_m=OBSERVER_GROUND_M, camera_height_m=CAMERA_HEIGHT_M, max_distance_m=MAX_DISTANCE_KM * 1000, db_path=find_peak_db(SRC), store=store, robust=True); t_ter = time.perf_counter() - t0
+az, el, dist, band = res.azimuth_deg, res.max_elev_deg, res.dist_at_max_m, res.band_max_elev_deg
+print(f"地形 {t_ter:.1f}s | 観測地点の地面標高 {res.observer_ground_m:.1f} m (DEM) | 目の高さ {res.observer_height_m:.1f} m | 山岳 {len(peaks)} (可視 {sum(p['status']=='visible' for p in peaks)}, 判定不能 {sum(p['status']=='undetermined' for p in peaks)})")
+display(dem_bands_table(res.params))
+"""),
+        md("## 3. 初期カメラ・方位の基準・幾何の自己点検"),
+        code("""\
+TRUE_CAM = None
+if SYN:
+    best = max([p for p in peaks if p["status"] == "visible"], key=lambda p: p["elevation_deg"]); ty = round(best["azimuth_deg"], 1) + 8.0
+    TRUE_CAM = Camera(Intrinsics.from_focal_35mm(3024, 4032, 26.0), Attitude(ty, 4.0, 1.5))        # PORTRAIT, like a phone photo
+    img_syn, _ = render_synthetic_photo(TRUE_CAM, az, band, el, seed=4, noise_sigma=3.0, haze=0.3)
+    class _P: pass
+    photo = _P(); photo.image = img_syn; photo.size = img_syn.size
+    meta.set("heading_deg", (ty + (15.0 if DEMO_SCENARIO == "heading_off" else 2.0)) % 360, "exif"); meta.set("heading_ref", "magnetic", "exif")
+    meta.set("focal_length_35mm_mm", 26.0 * (1.08 if DEMO_SCENARIO == "heading_off" else 1.0), "exif")
+W_, H_ = photo.size
+hr = heading_report(meta.values, meta.source, MAGNETIC_DECLINATION_DEG)
+print("撮影方向(EXIF):", hr["heading_deg"], "基準:", hr["ref"], "| 真北への換算後:", hr["true_heading_deg"]); [print("  -", n) for n in hr["notes"]]
+if HEADING_DEG is not None: yaw0, ysrc = HEADING_DEG, "user"
+elif hr["true_heading_deg"] is not None: yaw0, ysrc = hr["true_heading_deg"], "exif (" + (hr["ref"] or "reference unknown") + ")"
+else: yaw0, ysrc = 0.0, "unknown: 0 (set HEADING_DEG or use the manual sliders / summit tool)"
+K0, kinfo, kw_warn = estimate_intrinsics(meta, W_, H_, hfov_deg=HFOV_DEG, f35_mm=F35_MM)
+prov = [("yaw", f"{yaw0:.1f}", ysrc), ("pitch", PITCH, "user"), ("roll", ROLL, "user"), ("focal/fov", f"{K0.focal_35mm_equiv():.1f} mm-eq ({K0.hfov_deg:.1f} x {K0.vfov_deg:.1f} deg)", f"{kinfo['source']}: {kinfo['note']}")]
+cam0 = Camera(K0, Attitude(yaw0, PITCH, ROLL)); [print("warning:", w) for w in kw_warn]
+sc = geometry_selfcheck(cam0)
+display(pd.DataFrame([dict(check=n, ok="OK" if ok else "FAIL", detail=d) for n, ok, d in sc]))
+assert all(ok for _, ok, _ in sc), "the camera model failed a self-check: this is a code bug, not a photo problem"
+display(debug_table(cam=cam0, cam_label="initial", observer=(lat0, lon0), observer_source=obs_src, ground_m=float(res.observer_ground_m), camera_height_m=CAMERA_HEIGHT_M,
+                    dem_note="GSI elevation tiles (dem_png z14..z9 by distance; see the DEM table above)", provenance=prov, meta=None if SYN else meta))
+"""),
+        md("## 4. 中間結果を個別に確認"),
+        code("""\
+fo = FastOverlay(photo.image, max_px=PREVIEW_PX)
+det = DETECTORS[DETECTOR](photo.image); dxy = (np.arange(det.width, dtype=float)[det.valid], det.y[det.valid])
+print(f"写真から検出した稜線: 有効列 {det.coverage:.0%} (方式 {det.method}, {det.seconds:.2f}s)")
+def show(title, img_bytes, width=None):
+    display(HTML(f"<h4>{title}</h4>")); display(IPImage(img_bytes, width=width or fo.preview_size[0]))
+def stage_photo(title, cam, *, dem=True, detected=False, labels=False, banner=None, el_=None):
+    show(title, fo.render(cam, az=az if dem else None, el=(el if el_ is None else el_), detected=dxy if detected else None, peaks=[p for p in peaks if p["status"] in ("visible", "undetermined")] if labels else None, alpha=0.95, line_px=1.8, banner=banner))
+display(HTML("<h4>① 元写真</h4>")); display(photo.image.resize(fo.preview_size))
+"""),
+        code("""\
+# ② 360 度の山名付きパノラマ (カメラの視野範囲を重ねる)
+fig, placed = render_panorama(res, peaks, center_az=cam0.attitude.yaw_deg, fov_deg=360, show_elev=True, max_labels=45, title=f"② 360° panorama (centre = initial yaw {cam0.attitude.yaw_deg:.0f}°). yellow band = camera field of view", figsize=(26, 6.5), dpi=70)
+ax = fig.axes[0]; lo, hi, pole = view_azimuth_range(cam0); wrap = lambda a: ((a - cam0.attitude.yaw_deg + 180) % 360) - 180
+ax.axvspan(wrap(lo), wrap(hi), color="gold", alpha=0.25, zorder=0.5); ax.axvline(0, color="orange", lw=1.2)
+if hr["heading_deg"] is not None: ax.axvline(wrap(hr["heading_deg"]), color="red", ls="--", lw=1); ax.text(wrap(hr["heading_deg"]), ax.get_ylim()[1], " EXIF heading (raw)", color="red", va="top", fontsize=8)
+plt.show()
+print(f"初期カメラの水平方向の視野: 方位 {lo % 360:.1f}° 〜 {hi % 360:.1f}° (水平画角 {cam0.intrinsics.hfov_deg:.1f}°, 垂直画角 {cam0.intrinsics.vfov_deg:.1f}°)")
+"""),
+        code("""\
+# ③ カメラ画角に対応する範囲 (方位-仰角平面での画像の枠) と、各山岳が予測される画素
+fa, fe = fov_footprint(cam0); rel = ((fa - cam0.attitude.yaw_deg + 180) % 360) - 180
+fig, ax = plt.subplots(figsize=(15, 5.2)); relaz = ((az - cam0.attitude.yaw_deg + 180) % 360) - 180; o = np.argsort(relaz)
+ax.plot(relaz[o], el[o], color="#2f3e4e", lw=.8, label="DEM skyline"); ax.fill(rel, fe, color="gold", alpha=.35, label="camera frame (initial pose)")
+for p in peaks:
+    if p["status"] == "visible": ax.plot(((p["azimuth_deg"] - cam0.attitude.yaw_deg + 180) % 360) - 180, p["elevation_deg"], "k.", ms=4)
+ax.set_xlim(-60, 60); ax.set_xlabel("azimuth relative to the initial yaw [deg]"); ax.set_ylabel("elevation angle [deg]"); ax.set_title("③ field of view in world angles (portrait frames are tall and narrow)"); ax.legend(); plt.show()
+PT = peak_table(cam0, peaks)
+print("各山岳が初期カメラで画像のどこに写る予定か(画像の外でも表示。off_by_deg = カメラ方位との差):"); display(PT.head(15))
+"""),
+        code("""\
+# ④ 透視投影した地形のみ  /  ⑤ 写真から検出した稜線  /  ⑥ 補正前の重ね合わせ
+f_ = render_overlay(None, cam0, az, el, [], layers=(az, band), max_px=PREVIEW_PX, background="#dbe6f0"); show("④ 透視投影した地形のみ (初期カメラ, 距離別の層)", figure_to_png(f_))
+stage_photo("⑤ 写真から検出した稜線 (シアン)", cam0, dem=False, detected=True)
+stage_photo("⑥ 補正前の重ね合わせ: 黄 = DEM の稜線 / シアン = 検出した稜線 (初期カメラ)", cam0, dem=True, detected=True, labels=True, banner="before (initial pose)")
+"""),
+        md("## 5. 手動調整 (自動補正なし・リアルタイムに近い速度で再投影)\nスライダーをドラッグ。**まず黄線(DEM)を写真の山の稜線に重ねる**。画角と焦点距離は連動。観測高度は一次近似。"),
+        code("""\
+ui = ManualAligner(photo.image, cam0, az, el, dist, peaks, detection=det, max_px=PREVIEW_PX)
+ui.display()
+"""),
+        md("## 6. 山頂による位置合わせ (稜線マッチングとは独立)\n写真上の**特徴的な山頂**(例: 磐梯山)をクリックして対応する山を選ぶ。複数あるほど、方位・仰角に加えロール・画角も推定できる(1点: 方位と仰角のみ / 2点: +画角 / 3点以上: +ロール)。山名のドロップダウンで探せる。**黄色の丸は現在の姿勢での予測位置**。"),
+        code("""\
+from mountview.skyline.annotation_tool import parse_summit_pairs, register_colab_callback, summit_click_html
+cam_now = ui.camera
+pk_vis = [p for p in peaks if p["status"] in ("visible", "undetermined")]
+cands = []
+for i, p in enumerate(pk_vis):
+    u, v, z, ok = project_az_el(cam_now, p["azimuth_deg"], p["elevation_deg"])
+    cands.append(dict(index=i, name=p["name_ja"], elevation_m=float(p["elevation_m"]), distance_m=float(p["distance_m"]), az_deg=float(p["azimuth_deg"]), el_deg=float(p["elevation_deg"]), u=float(u) if bool(ok) else None, v=float(v) if bool(ok) else None))
+SUMMIT_STORE = {}; register_colab_callback(SUMMIT_STORE, "mv_save_summits")
+display(HTML(summit_click_html(photo.image, cands, max_width=1000)))
+print("クリックして Save したら、次のセルを実行。Colab 以外では表示された JSON を SUMMIT_STORE['json'] に貼り付け。")
+"""),
+        code("""\
+pairs = parse_summit_pairs(SUMMIT_STORE["json"]) if SUMMIT_STORE.get("json") else []
+DEMO_CLICKS = False
+if not pairs and SYN:        # headless demo: clicks synthesised from the TRUE camera with 4 px noise (NOT a human click)
+    rng_ = np.random.default_rng(1); DEMO_CLICKS = True
+    for i, p in enumerate(pk_vis):
+        u, v, z, ok = project_az_el(TRUE_CAM, p["azimuth_deg"], p["elevation_deg"])
+        if bool(ok) and 0 <= u < W_ and 0 <= v < H_ and len(pairs) < 3: pairs.append(dict(x=float(u) + rng_.normal(0, 4), y=float(v) + rng_.normal(0, 4), peak_index=i))
+    print("(デモ: 合成写真の真のカメラから作ったクリック。人手のクリックではありません)")
+if not pairs:
+    print("山頂がクリックされていません。上のツールでクリックして Save してください。"); SUMMIT_FIT = None
+else:
+    corr = [Correspondence(q["x"], q["y"], pk_vis[q["peak_index"]]["azimuth_deg"], pk_vis[q["peak_index"]]["elevation_deg"], pk_vis[q["peak_index"]]["name_ja"], pk_vis[q["peak_index"]].get("id"), pk_vis[q["peak_index"]]["distance_m"]) for q in pairs]
+    SUMMIT_FIT = estimate_pose_from_summits(cam0, corr)
+    f = SUMMIT_FIT; a = f.camera.attitude
+    print(f"{f.n} 山頂 | 推定: yaw {a.yaw_deg % 360:.2f}°  pitch {a.pitch_deg:.2f}°  roll {a.roll_deg:.2f}°  水平画角 {f.camera.intrinsics.hfov_deg:.2f}° | 推定した量 {f.free}, 初期値のまま {f.fixed}")
+    print("初期姿勢からの変化:", {k: round(float(v), 2) for k, v in f.moved.items()}, "| 形式的な標準偏差:", {k: round(v, 3) for k, v in f.param_std.items()})
+    display(pd.DataFrame([dict(summit=c.name, clicked_u=c.u, clicked_v=c.v, residual_du=r[0], residual_dv=r[1], residual_px=r[2]) for c, r in zip(corr, f.residual_px)]).round(1))
+    for w_ in f.warnings: print("warning:", w_)
+    stage_photo("山頂対応で推定した姿勢での重ね合わせ (黄 = DEM, シアン = 検出, 山頂ラベル)", f.camera, dem=True, detected=True, labels=True, banner=f"summit fit ({f.n} summits)")
+    m0 = skyline_errors(cam0, az, el, det.masked()); m1 = skyline_errors(f.camera, az, el, det.masked())
+    print(f"検出稜線に対する当てはめ残差 (参考。検出自体が誤りうるため精度ではない): 初期 中央値 {m0['px']['median']:.1f} px -> 山頂対応後 {m1['px']['median']:.1f} px")
+    ui.summit_cam = f.camera
+    print("手動調整 UI に反映するには:  ui.set_camera(SUMMIT_FIT.camera)")
+"""),
+        md("## 7. (任意) 自動位置合わせ — 複数の方位候補を比較\n`RUN_AUTO = True` で実行。最良候補だけでなく次点以下も並べて見る。"),
+        code("""\
+auto = PhotoAlignment("not_run", cam0, None, det, None, None, ["automatic alignment not run (RUN_AUTO=False)"], {})
+if RUN_AUTO:
+    auto = auto_align(photo.image, cam0, az, el, dist_m=dist, detection=det, stage=3, full_circle=True, near_field_sigma_h_m=4.0)
+    print("status:", auto.status, "| reasons:", auto.reasons)
+    if auto.result is not None:
+        rows = [dict(rank=i + 1, yaw=c.params["yaw"] % 360, pitch=c.params["pitch"], roll=c.params["roll"], f_scale=float(np.exp(c.params["logf"])), cost=c.cost, coarse_cost=c.coarse_cost) for i, c in enumerate(auto.result.candidates)]
+        display(pd.DataFrame(rows).round(3))
+        for i, c in enumerate(auto.result.candidates[:3]): stage_photo(f"⑦ 自動補正の候補 {i + 1} (cost {c.cost:.3f})", c.camera, dem=True, detected=True, banner=f"candidate {i + 1}")
+else:
+    print("自動位置合わせは実行していません (RUN_AUTO=False)")
+"""),
+        md("## 8. 手動補正後の状態 (スライダーを動かした後にこのセルを再実行)"),
+        code("""\
+cam_man = ui.camera
+stage_photo(f"⑧ 手動補正後: yaw {cam_man.attitude.yaw_deg % 360:.2f} pitch {cam_man.attitude.pitch_deg:.2f} roll {cam_man.attitude.roll_deg:.2f} 水平画角 {cam_man.intrinsics.hfov_deg:.1f}° (user_adjusted={ui.touched})", cam_man, dem=True, detected=True, labels=True, el_=ui.adjusted()[0], banner="manual")
+display(debug_table(cam=cam_man, cam_label="manual", observer=(lat0, lon0), observer_source=obs_src, ground_m=float(res.observer_ground_m), camera_height_m=CAMERA_HEIGHT_M, dem_note="GSI elevation tiles", provenance=prov, meta=None if SYN else meta, auto=auto if RUN_AUTO else None))
+m_ = skyline_errors(cam_man, az, ui.adjusted()[0], det.masked()); print(f"検出稜線に対する当てはめ残差 (参考): 中央値 {m_['px']['median']:.1f} px, P95 {m_['px']['p95']:.1f} px  ※ 精度ではない")
+if SYN: 
+    from mountview.alignment.trials import pose_error
+    for nm, c in (("manual", cam_man), ("summit fit", None if SUMMIT_FIT is None else SUMMIT_FIT.camera)):
+        if c is not None: e = pose_error(c, TRUE_CAM); print(f"[synthetic truth] {nm}: yaw {e['yaw']:+.2f}, pitch {e['pitch']:+.2f}, roll {e['roll']:+.2f} deg, fov {e['fov_frac']:+.1%}")
+"""),
+        md("## 9. 最終画像 (デバッグ表示と分離) と記録の保存"),
+        code("""\
+FINAL_SOURCE = "summit" if SUMMIT_FIT is not None else "manual"          # "manual" | "summit" | "auto"
+cam_final = {"manual": cam_man, "summit": None if SUMMIT_FIT is None else SUMMIT_FIT.camera, "auto": auto.estimated_camera}[FINAL_SOURCE] or cam_man
+path = export_final_image(photo.image, cam_final, az, el, peaks, OUT / "final_clean.png", dh_m=ui.dh.value if FINAL_SOURCE == "manual" else 0.0, dist=dist)
+display(HTML(f"<h4>最終画像 ({FINAL_SOURCE}) — 細い稜線と控えめなラベルのみ。検出線・デバッグ表示は含まない</h4>")); display(IPImage(filename=str(path), width=min(900, W_)))
+from mountview.evaluation.photo_report import build_photo_report, save_report
+rep = build_photo_report(photo_id=PHOTO_ID, image=photo.image, exif_values={} if SYN else meta.values, exif_sources={} if SYN else meta.source,
+                         user_specified=dict(OBSERVER=OBSERVER, HEADING_DEG=HEADING_DEG, MAGNETIC_DECLINATION_DEG=MAGNETIC_DECLINATION_DEG, F35_MM=F35_MM, HFOV_DEG=HFOV_DEG, RUN_AUTO=RUN_AUTO, manual_state=ui.state()),
+                         estimated_info=[list(map(str, r_)) for r_ in prov], cam_initial=cam0, alignment=auto, cam_manual=cam_man if ui.touched else None, seconds=dict(terrain=t_ter), observer=(lat0, lon0), observer_source=obs_src,
+                         extra=dict(synthetic=SYN, scenario=DEMO_SCENARIO if SYN else None, file_name=FILENAME, final_source=FINAL_SOURCE, summit_fit=None if SUMMIT_FIT is None else dict(n=SUMMIT_FIT.n, rms_px=SUMMIT_FIT.rms_px, free=SUMMIT_FIT.free, warnings=SUMMIT_FIT.warnings, demo_clicks=DEMO_CLICKS),
+                                    heading_report=hr, geometry_selfcheck_all_ok=all(ok for _, ok, _ in sc)))
+save_report(rep, OUT / "evaluation_record.json"); print("保存:", OUT, sorted(p_.name for p_ in OUT.iterdir())); print("精度:", rep["accuracy"]["note"])
+"""),
+        md("""## 考察・次の一手
+* **黄線が写真の稜線に手動で重なる** → カメラ投影・地形は概ね正しい。ずれの原因は初期姿勢(方位=EXIF のコンパス誤差・磁北/真北, 画角の推定)。自動補正の探索範囲・検出器を改善する。
+* **手動でもどうしても重ならない**(山の形・高さが合わない) → 観測地点(GPS 誤差)、観測高度、DEM、地形計算を疑う。山頂対応の残差が大きい山があれば対応の取り違えか、その山の位置・標高の誤り。
+* 画像の稜線を検出した結果が電線・霞・樹木に引かれていないか、⑤⑥のシアンで確認する。"""),
+    ])
+
+
+BUILDERS = {"06": ("06_camera_projection.ipynb", nb06), "07": ("07_photo_overlay.ipynb", nb07), "11": ("11_peak_underestimation.ipynb", nb11), "05b": ("05b_visibility_boundary_cases.ipynb", nb05b), "08": ("08_skyline_detection.ipynb", nb08), "08b": ("08b_segformer_comparison.ipynb", nb08b), "09": ("09_automatic_alignment.ipynb", nb09), "09b": ("09b_confidence_calibration_holdout.ipynb", nb09b), "14": ("14_photo_alignment_demo.ipynb", nb14), "15": ("15_manual_and_summit_alignment.ipynb", nb15)}
 
 
 def main(argv):

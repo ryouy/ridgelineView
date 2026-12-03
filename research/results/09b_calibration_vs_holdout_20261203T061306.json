@@ -1,6 +1,6 @@
 {
   "experiment": "09b_calibration_vs_holdout",
-  "timestamp_utc": "2026-12-03T05:13:37Z",
+  "timestamp_utc": "2026-12-03T06:13:06Z",
   "environment": {
     "python": "3.15.2",
     "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
@@ -44,11 +44,11 @@
       {
         "group": "all",
         "outcome": "success",
-        "count": 102,
+        "count": 103,
         "n": 162,
-        "percent": 62.96,
-        "ci95_low": 55.31,
-        "ci95_high": 70.02
+        "percent": 63.58,
+        "ci95_low": 55.94,
+        "ci95_high": 70.6
       },
       {
         "group": "all",
@@ -62,20 +62,20 @@
       {
         "group": "all",
         "outcome": "rejected (pose was wrong)",
-        "count": 34,
+        "count": 36,
         "n": 162,
-        "percent": 20.99,
-        "ci95_low": 15.43,
-        "ci95_high": 27.89
+        "percent": 22.22,
+        "ci95_low": 16.51,
+        "ci95_high": 29.23
       },
       {
         "group": "all",
         "outcome": "rejected (pose was right)",
-        "count": 26,
+        "count": 23,
         "n": 162,
-        "percent": 16.05,
-        "ci95_low": 11.19,
-        "ci95_high": 22.48
+        "percent": 14.2,
+        "ci95_low": 9.65,
+        "ci95_high": 20.4
       },
       {
         "group": "all",
@@ -103,6 +103,6 @@
       "accepted_wrong": 0
     }
   },
-  "peak_rss_mb": 1165.3,
+  "peak_rss_mb": 1138.2,
   "notes": "SYNTHETIC; thresholds PROVISIONAL until real-photo evaluation; holdout generated after thresholds were fixed"
 }

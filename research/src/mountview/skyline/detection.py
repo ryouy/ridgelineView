@@ -114,15 +114,72 @@ def _first_run(mask, min_thickness):
     return np.where(has, first, np.nan)
 
 
+# ------------------------------------------------------------------ thin structures (wires, poles)
+def find_wires_and_poles(rgb_s, *, min_len_frac: float = 0.12, side_tol_lab: float = 14.0):
+    """Mask of overhead wires and poles: LONG, STRAIGHT, THIN lines whose two sides have the SAME colour.
+
+    1. a thin-line response (top/bottom-hat in both polarities, tolerant of low contrast),
+    2. a probabilistic Hough transform keeps long straight segments (near-horizontal for wires, near-vertical for poles),
+    3. a segment is accepted only if the colour just above/below it (left/right for poles) is the same: a wire has sky on both
+       sides, whereas roof edges, ridges and tree lines separate two different regions.
+    Returns (mask uint8 0/255, list of accepted segments)."""
+    gray = cv2.cvtColor(rgb_s, cv2.COLOR_RGB2GRAY)
+    lab = cv2.cvtColor(rgb_s, cv2.COLOR_RGB2LAB).astype(np.float32)
+    H, W = gray.shape
+    k = max(5, int(0.010 * max(H, W)) | 1)
+    mask = np.zeros((H, W), np.uint8)
+    segs = []
+    for orient in ("h", "v"):
+        ker = np.ones((k, 1), np.uint8) if orient == "h" else np.ones((1, k), np.uint8)
+        thin = np.maximum(cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, ker), cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, ker)).astype(np.float32)
+        thr = max(6.0, 0.35 * float(np.percentile(thin, 99.0)))
+        bin_ = (thin > thr).astype(np.uint8) * 255
+        minlen = int((min_len_frac * W) if orient == "h" else (0.8 * min_len_frac * H))
+        lines = cv2.HoughLinesP(bin_, 1, np.pi / 360, threshold=max(20, int(0.25 * minlen)), minLineLength=minlen, maxLineGap=max(3, int(0.03 * W)))
+        if lines is None:
+            continue
+        for x1, y1, x2, y2 in np.asarray(lines).reshape(-1, 4):          # OpenCV 4 returns (N,1,4), OpenCV 5 (N,4)
+            ang = np.degrees(np.arctan2(y2 - y1, x2 - x1))
+            if orient == "h" and abs(ang) > 25:
+                continue
+            if orient == "v" and abs(abs(ang) - 90) > 12:
+                continue
+            n = max(8, int(np.hypot(x2 - x1, y2 - y1) / 4))
+            t = np.linspace(0, 1, n)
+            px, py = x1 + t * (x2 - x1), y1 + t * (y2 - y1)
+            nx, ny = (-(y2 - y1), (x2 - x1)); L = np.hypot(nx, ny) + 1e-9; nx, ny = nx / L, ny / L
+            d = 5.0
+            def samp(off):
+                xx = np.clip(np.rint(px + nx * off).astype(int), 0, W - 1); yy = np.clip(np.rint(py + ny * off).astype(int), 0, H - 1)
+                return lab[yy, xx]
+            a_, b_ = samp(+d), samp(-d)
+            diff = np.linalg.norm(np.median(a_, axis=0) - np.median(b_, axis=0))
+            same_frac = float(np.mean(np.linalg.norm(a_ - b_, axis=1) < side_tol_lab))
+            if diff < side_tol_lab and same_frac > 0.6:
+                cv2.line(mask, (int(x1), int(y1)), (int(x2), int(y2)), 255, 5)
+                segs.append((int(x1), int(y1), int(x2), int(y2), orient))
+    return mask, segs
+
+
+def suppress_thin_structures(rgb_s, *, return_mask: bool = False, **kw):
+    """In-paint the wires and poles found by ``find_wires_and_poles`` (see there). Real mountain edges are kept because their
+    two sides differ; a long straight uniform-colour structure that is not a wire (e.g. a straight snow-free road edge
+    against uniform ground) could be damaged: a known limitation."""
+    mask, _ = find_wires_and_poles(rgb_s, **kw)
+    out = cv2.inpaint(rgb_s, mask, 3, cv2.INPAINT_TELEA) if mask.any() else rgb_s
+    return (out, mask) if return_mask else out
+
+
 # ------------------------------------------------------------------ sky model (colour)
 def _lab(rgb_s):
     return cv2.cvtColor(rgb_s, cv2.COLOR_RGB2LAB).astype(np.float32)
 
 
-def sky_distance(rgb_s, init_frac=0.06, iterations=5, tau_floor=8.0):
+def sky_distance(rgb_s, init_frac=0.06, iterations=5, tau_floor=8.0, thin_lines_px=None):
     """Lab distance of every pixel to a per-row quadratic sky-colour model fitted on the sky region, plus the sky mask.
     The model is initialised on the top rows and refitted on the region currently believed to be sky (the connected region
-    touching the top), so the sky gradient toward the horizon is followed gradually."""
+    touching the top), so the sky gradient toward the horizon is followed gradually. ``thin_lines_px``: remove lines thinner
+    than this many pixels (wires) from the distance map before thresholding (None = off)."""
     lab = _lab(rgb_s)
     H, W = lab.shape[:2]
     rows_all = np.arange(H, dtype=np.float64)
@@ -142,6 +199,11 @@ def sky_distance(rgb_s, init_frac=0.06, iterations=5, tau_floor=8.0):
         coef = [np.polyfit(rows.astype(float), mean_rows[:, c], deg, w=np.sqrt(cnt[rows].astype(float) + 1)) for c in range(3)]
         model = np.stack([np.polyval(coef[c], rows_all) for c in range(3)], axis=1)           # (H, 3)
         d = np.linalg.norm(lab - model[:, None, :], axis=2)
+        if thin_lines_px:
+            # thin bright lines in the distance map (overhead wires with their JPEG halo) are removed by a vertical grey-scale opening;
+            # a mountain is thick in the vertical direction and survives with its top edge unchanged
+            kv = max(7, int(thin_lines_px) | 1)
+            d = cv2.morphologyEx(d.astype(np.float32), cv2.MORPH_OPEN, np.ones((kv, 1), np.uint8)).astype(np.float64)
         res = d[mask]
         tau = max(tau_floor, float(np.median(res) + 4.0 * 1.4826 * np.median(np.abs(res - np.median(res)))))
         cand = (d < tau).astype(np.uint8)
@@ -158,13 +220,79 @@ def sky_distance(rgb_s, init_frac=0.06, iterations=5, tau_floor=8.0):
 
 
 # ------------------------------------------------------------------ detectors
-def detect_color_otsu(img, max_width=800, min_thickness=4):
+def refine_to_step_edge(d, y, *, window_frac: float = 0.07, frac: float = 0.5, min_jump: float = 8.0, sharp_jump: float = 6.0):
+    """Snap a mask-based boundary to the real step edge just below it.
+
+    A colour threshold on 'distance to the sky model' puts the boundary at the first pixel that deviates a little from the sky:
+    in real photos the sky is brighter/hazier right above a mountain, so this boundary can sit tens of pixels ABOVE the ridge
+    (seen on the first real photo, where it matched the height of overhead wires). Per column: take the sky level just above
+    the boundary and the level of the region below (upper quartile within a window); the ridge is where the distance first
+    crosses ``frac`` of that jump. Columns without a clear jump keep their boundary, and so do columns whose boundary is ALREADY a sharp step (a gradual haze
+    ramp is moved; a faint but sharp ridge is not)."""
+    d = np.asarray(d)
+    H, W = d.shape
+    win = max(6, int(window_frac * H))
+    out = np.array(y, dtype=float)
+    for x in range(min(W, out.size)):
+        if not np.isfinite(out[x]):
+            continue
+        y0 = int(round(out[x]))
+        if y0 < 1 or y0 >= H - 2:
+            continue
+        b = min(H, y0 + win)
+        if d[min(H - 1, y0 + 2), x] - d[max(0, y0 - 2), x] >= sharp_jump:
+            continue                                            # already a sharp step (a real, if faint, ridge): do not move it
+        sky_lvl = float(np.median(d[max(0, y0 - 12):y0, x]))
+        mt_lvl = float(np.percentile(d[y0:b, x], 90))
+        if mt_lvl - sky_lvl < min_jump:
+            continue
+        thr = sky_lvl + frac * (mt_lvl - sky_lvl)
+        idx = np.flatnonzero(d[y0:b, x] > thr)
+        if idx.size:
+            out[x] = y0 + idx[0]
+    return out
+
+
+def remove_narrow_spikes(y, ref_h: float | None = None, width_frac: float = 0.02, min_rise_frac: float = 0.03, aspect: float = 3.0):
+    """Remove pole tops, flag tips and the like: runs of columns that stick out ABOVE the local baseline by far more than their
+    width. A run is removed only if (a) it is narrower than ``width_frac`` of the image width, (b) it rises above the baseline
+    (median of the neighbourhood) by at least ``aspect`` times its own width, and (c) by at least ``min_rise_frac`` of the image
+    height. A real summit rises gently (rise comparable to its width) and keeps its tip. Removed columns are replaced by the
+    baseline; NaN columns stay NaN."""
+    y = np.asarray(y, dtype=float).copy()
+    n = y.size
+    ok = np.isfinite(y)
+    if ok.sum() < 20:
+        return y
+    wmax = max(3, int(round(width_frac * n)))
+    ref_h = ref_h if ref_h is not None else float(np.nanmax(y) - np.nanmin(y) + 1.0)
+    from scipy.ndimage import median_filter
+    filled = np.where(ok, y, np.nanmedian(y))
+    base = median_filter(filled, size=2 * 3 * wmax + 1, mode="nearest")
+    rise = base - y                                       # > 0 where the profile sticks up (smaller y = higher)
+    high = ok & (rise > max(2.0, min_rise_frac * ref_h))
+    i = 0
+    while i < n:
+        if high[i]:
+            j = i
+            while j + 1 < n and high[j + 1]:
+                j += 1
+            width = j - i + 1
+            if width <= wmax and float(np.nanmax(rise[i:j + 1])) >= aspect * width:
+                y[i:j + 1] = base[i:j + 1]
+            i = j + 1
+        else:
+            i += 1
+    return y
+
+
+def detect_color_otsu(img, max_width=800, min_thickness=4, remove_wires=True):
     """Sky = pixels close to the fitted sky-colour model (adaptive threshold); skyline = first non-sky run per column."""
     t0 = time.perf_counter(); rgb, rs, W, H, sx, sy = _prepare(img, max_width)
-    d, tau, sky = sky_distance(rs)
+    d, tau, sky = sky_distance(rs, thin_lines_px=(0.016 * rs.shape[0] if remove_wires else None))
     non = ~sky
     non = cv2.morphologyEx(non.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 1), np.uint8)).astype(bool)       # thin horizontal wires
-    y = _first_run(non, min_thickness)
+    y = remove_narrow_spikes(refine_to_step_edge(d, _first_run(non, min_thickness)), ref_h=rs.shape[0])
     conf = _confidence_from_contrast(_lab(rs), y)
     return _finish("color_otsu", y, conf, W, H, sx, sy, t0, dict(tau=tau))
 
@@ -253,11 +381,11 @@ def _region_energy(p_sky, edge=None, mu=0.0):
     return E
 
 
-def detect_region_dp(img, max_width=640, lam=0.6, smooth_px=None, min_conf=0.3):
+def detect_region_dp(img, max_width=640, lam=0.6, smooth_px=None, min_conf=0.3, remove_wires=True):
     """Region (step-edge) energy over a soft sky probability + dynamic programming for a continuous skyline.
     Columns whose best path is not clearly better than alternatives, or that touch the top/bottom, are invalid."""
     t0 = time.perf_counter(); rgb, rs, W, H, sx, sy = _prepare(img, max_width); hs = rs.shape[0]
-    d, tau, sky = sky_distance(rs)
+    d, tau, sky = sky_distance(rs, thin_lines_px=(0.016 * rs.shape[0] if remove_wires else None))
     p = np.exp(-0.5 * (d / (0.8 * tau)) ** 2)
     p = np.where(sky, np.maximum(p, 0.9), p * 0.6)                          # pixels connected to the top are sky
     gray = cv2.GaussianBlur(cv2.cvtColor(rs, cv2.COLOR_RGB2GRAY), (0, 0), 1.0).astype(np.float32)
@@ -281,6 +409,7 @@ def detect_region_dp(img, max_width=640, lam=0.6, smooth_px=None, min_conf=0.3):
     conf = np.sqrt(margin * _confidence_from_contrast(_lab(rs), y_s)) 
     touches = (path <= 1) | (path >= hs - 2)
     y_s[touches] = np.nan
+    y_s = remove_narrow_spikes(refine_to_step_edge(d, y_s), ref_h=hs)
     return _finish("region_dp", y_s, np.where(touches, 0.0, conf), W, H, sx, sy, t0, dict(tau=tau, lam=lam), min_conf=min_conf)
 
 
