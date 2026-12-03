@@ -1,0 +1,1024 @@
+{
+ "meta": {
+  "source": "国土地理院 日本の主な山岳標高(1003山)",
+  "source_url": "https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv",
+  "data_version": "20260331",
+  "license": "公共データ利用規約(PDL1.0)準拠・出典記載必要。加工して利用 (docs/DATA_LICENSES.md)",
+  "built_at_utc": "2026-11-30T06:36:46Z",
+  "count": 1059,
+  "notes": "mountain_range/mountain_area/name_en are not provided by the source and are left null. Source coordinates/elevations are never modified; DEM-based candidates are in dem_check.json."
+ },
+ "counts": {
+  "rows": 1059,
+  "confidence": {
+   "high": 1059
+  },
+  "dem_status": {
+   "ok": 1059
+  },
+  "flags": {}
+ },
+ "near_duplicates": [],
+ "homonyms": [
+  {
+   "name_ja": "硫黄山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0002",
+    "gsi1003-0413"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "東京都"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "三頭山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0058",
+    "gsi1003-0373"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "東京都"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "剣山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0071",
+    "gsi1003-0906"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "徳島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "中ノ岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0083",
+    "gsi1003-0306"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "新潟県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "天狗岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0101",
+    "gsi1003-0446"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "長野県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "大平山",
+   "count": 4,
+   "ids": [
+    "gsi1003-0112",
+    "gsi1003-0822",
+    "gsi1003-0878",
+    "gsi1003-0890"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "岡山県"
+    ],
+    [
+     "山口県"
+    ],
+    [
+     "香川県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "毛無山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0114",
+    "gsi1003-0398",
+    "gsi1003-0834"
+   ],
+   "prefectures": [
+    [
+     "北海道"
+    ],
+    [
+     "山梨県",
+     "静岡県"
+    ],
+    [
+     "鳥取県",
+     "岡山県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "薬師岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0147",
+    "gsi1003-0510"
+   ],
+   "prefectures": [
+    [
+     "岩手県"
+    ],
+    [
+     "富山県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "金華山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0155",
+    "gsi1003-0655"
+   ],
+   "prefectures": [
+    [
+     "宮城県"
+    ],
+    [
+     "岐阜県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "中岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0161",
+    "gsi1003-0535"
+   ],
+   "prefectures": [
+    [
+     "秋田県",
+     "岩手県"
+    ],
+    [
+     "長野県",
+     "岐阜県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "焼山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0166",
+    "gsi1003-0429"
+   ],
+   "prefectures": [
+    [
+     "秋田県"
+    ],
+    [
+     "新潟県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "烏帽子岳",
+   "count": 3,
+   "ids": [
+    "gsi1003-0172",
+    "gsi1003-0483",
+    "gsi1003-0609"
+   ],
+   "prefectures": [
+    [
+     "岩手県",
+     "秋田県"
+    ],
+    [
+     "富山県",
+     "長野県"
+    ],
+    [
+     "長野県",
+     "静岡県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "駒ヶ岳",
+   "count": 6,
+   "ids": [
+    "gsi1003-0178",
+    "gsi1003-0291",
+    "gsi1003-0304",
+    "gsi1003-0427",
+    "gsi1003-0558",
+    "gsi1003-0578"
+   ],
+   "prefectures": [
+    [
+     "秋田県"
+    ],
+    [
+     "福島県"
+    ],
+    [
+     "新潟県"
+    ],
+    [
+     "新潟県"
+    ],
+    [
+     "長野県"
+    ],
+    [
+     "山梨県",
+     "長野県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "金峯山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0230",
+    "gsi1003-1031"
+   ],
+   "prefectures": [
+    [
+     "山形県"
+    ],
+    [
+     "鹿児島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "摩耶山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0235",
+    "gsi1003-0798"
+   ],
+   "prefectures": [
+    [
+     "山形県"
+    ],
+    [
+     "兵庫県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "大日岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0245",
+    "gsi1003-0500"
+   ],
+   "prefectures": [
+    [
+     "新潟県"
+    ],
+    [
+     "富山県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "霊山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0250",
+    "gsi1003-0716"
+   ],
+   "prefectures": [
+    [
+     "福島県"
+    ],
+    [
+     "三重県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "男体山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0258",
+    "gsi1003-0273"
+   ],
+   "prefectures": [
+    [
+     "茨城県"
+    ],
+    [
+     "栃木県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "白根山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0274",
+    "gsi1003-0329"
+   ],
+   "prefectures": [
+    [
+     "群馬県",
+     "栃木県"
+    ],
+    [
+     "群馬県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "矢筈岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0299",
+    "gsi1003-1017"
+   ],
+   "prefectures": [
+    [
+     "新潟県"
+    ],
+    [
+     "熊本県",
+     "鹿児島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "朝日岳",
+   "count": 3,
+   "ids": [
+    "gsi1003-0311",
+    "gsi1003-0352",
+    "gsi1003-0459"
+   ],
+   "prefectures": [
+    [
+     "群馬県"
+    ],
+    [
+     "山梨県",
+     "長野県"
+    ],
+    [
+     "新潟県",
+     "富山県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "笠ヶ岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0327",
+    "gsi1003-0517"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "岐阜県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "金峰山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0351",
+    "gsi1003-0983"
+   ],
+   "prefectures": [
+    [
+     "山梨県",
+     "長野県"
+    ],
+    [
+     "熊本県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "愛宕山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0382",
+    "gsi1003-0785"
+   ],
+   "prefectures": [
+    [
+     "千葉県"
+    ],
+    [
+     "京都府"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "大山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0383",
+    "gsi1003-0385",
+    "gsi1003-1053"
+   ],
+   "prefectures": [
+    [
+     "千葉県"
+    ],
+    [
+     "神奈川県"
+    ],
+    [
+     "鹿児島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "大室山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0389",
+    "gsi1003-0403"
+   ],
+   "prefectures": [
+    [
+     "神奈川県",
+     "山梨県"
+    ],
+    [
+     "静岡県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "黒姫山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0423",
+    "gsi1003-0433",
+    "gsi1003-0456"
+   ],
+   "prefectures": [
+    [
+     "新潟県"
+    ],
+    [
+     "長野県"
+    ],
+    [
+     "新潟県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "鋸岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0428",
+    "gsi1003-0577"
+   ],
+   "prefectures": [
+    [
+     "新潟県"
+    ],
+    [
+     "山梨県",
+     "長野県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "鉢伏山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0441",
+    "gsi1003-0657",
+    "gsi1003-0811"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "石川県"
+    ],
+    [
+     "兵庫県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "横岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0444",
+    "gsi1003-0449"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "長野県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "硫黄岳",
+   "count": 3,
+   "ids": [
+    "gsi1003-0448",
+    "gsi1003-0519",
+    "gsi1003-1038"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "長野県"
+    ],
+    [
+     "鹿児島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "犬ヶ岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0458",
+    "gsi1003-0952"
+   ],
+   "prefectures": [
+    [
+     "新潟県",
+     "富山県"
+    ],
+    [
+     "大分県",
+     "福岡県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "不動岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0481",
+    "gsi1003-0632"
+   ],
+   "prefectures": [
+    [
+     "富山県",
+     "長野県"
+    ],
+    [
+     "静岡県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "別山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0497",
+    "gsi1003-0685"
+   ],
+   "prefectures": [
+    [
+     "富山県"
+    ],
+    [
+     "石川県",
+     "岐阜県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "国見岳",
+   "count": 3,
+   "ids": [
+    "gsi1003-0503",
+    "gsi1003-0695",
+    "gsi1003-1008"
+   ],
+   "prefectures": [
+    [
+     "富山県"
+    ],
+    [
+     "福井県"
+    ],
+    [
+     "熊本県",
+     "宮崎県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "有明山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0523",
+    "gsi1003-0996"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "長崎県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "大滝山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0529",
+    "gsi1003-0894"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "香川県",
+     "徳島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "経ヶ岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0554",
+    "gsi1003-0690"
+   ],
+   "prefectures": [
+    [
+     "長野県"
+    ],
+    [
+     "福井県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "鷹ノ巣山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0651",
+    "gsi1003-0851"
+   ],
+   "prefectures": [
+    [
+     "愛知県"
+    ],
+    [
+     "広島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "冠山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0704",
+    "gsi1003-0855",
+    "gsi1003-0865"
+   ],
+   "prefectures": [
+    [
+     "福井県",
+     "岐阜県"
+    ],
+    [
+     "島根県"
+    ],
+    [
+     "広島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "御在所山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0713",
+    "gsi1003-0937"
+   ],
+   "prefectures": [
+    [
+     "滋賀県",
+     "三重県"
+    ],
+    [
+     "愛媛県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "笠取山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0718",
+    "gsi1003-0938"
+   ],
+   "prefectures": [
+    [
+     "三重県"
+    ],
+    [
+     "愛媛県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "葛城山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0735",
+    "gsi1003-0738"
+   ],
+   "prefectures": [
+    [
+     "奈良県",
+     "大阪府"
+    ],
+    [
+     "大阪府",
+     "和歌山県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "国見山",
+   "count": 5,
+   "ids": [
+    "gsi1003-0750",
+    "gsi1003-0911",
+    "gsi1003-0981",
+    "gsi1003-0985",
+    "gsi1003-1016"
+   ],
+   "prefectures": [
+    [
+     "三重県",
+     "奈良県"
+    ],
+    [
+     "徳島県"
+    ],
+    [
+     "熊本県"
+    ],
+    [
+     "長崎県"
+    ],
+    [
+     "熊本県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "弥山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0756",
+    "gsi1003-0887"
+   ],
+   "prefectures": [
+    [
+     "奈良県"
+    ],
+    [
+     "広島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "妙見山",
+   "count": 3,
+   "ids": [
+    "gsi1003-0787",
+    "gsi1003-0799",
+    "gsi1003-0806"
+   ],
+   "prefectures": [
+    [
+     "大阪府",
+     "兵庫県"
+    ],
+    [
+     "兵庫県"
+    ],
+    [
+     "兵庫県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "白髪岳",
+   "count": 2,
+   "ids": [
+    "gsi1003-0791",
+    "gsi1003-1015"
+   ],
+   "prefectures": [
+    [
+     "兵庫県"
+    ],
+    [
+     "熊本県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "竜王山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0883",
+    "gsi1003-0895"
+   ],
+   "prefectures": [
+    [
+     "山口県"
+    ],
+    [
+     "徳島県",
+     "香川県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "矢筈山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0893",
+    "gsi1003-0909"
+   ],
+   "prefectures": [
+    [
+     "香川県"
+    ],
+    [
+     "徳島県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "白髪山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0914",
+    "gsi1003-0921"
+   ],
+   "prefectures": [
+    [
+     "高知県"
+    ],
+    [
+     "高知県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "工石山",
+   "count": 2,
+   "ids": [
+    "gsi1003-0920",
+    "gsi1003-0923"
+   ],
+   "prefectures": [
+    [
+     "高知県"
+    ],
+    [
+     "高知県"
+    ]
+   ],
+   "distinct_places": true
+  },
+  {
+   "name_ja": "御岳",
+   "count": 5,
+   "ids": [
+    "gsi1003-1027",
+    "gsi1003-1045",
+    "gsi1003-1046",
+    "gsi1003-1047",
+    "gsi1003-1048"
+   ],
+   "prefectures": [
+    [
+     "鹿児島県"
+    ],
+    [
+     "鹿児島県"
+    ],
+    [
+     "鹿児島県"
+    ],
+    [
+     "鹿児島県"
+    ],
+    [
+     "鹿児島県"
+    ]
+   ],
+   "distinct_places": true
+  }
+ ]
+}

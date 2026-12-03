@@ -1,0 +1,46 @@
+{
+  "experiment": "05_peak_visibility",
+  "timestamp_utc": "2026-12-03T02:31:08Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "observers": {
+      "Aizuwakamatsu": [
+        37.4877,
+        139.9299
+      ],
+      "Azumino": [
+        36.3047,
+        137.9047
+      ]
+    },
+    "max_distance_m": 100000,
+    "tol_m": 10.0,
+    "guard_m": 200.0,
+    "camera_height_m": 1.5
+  },
+  "stats": {
+    "db": "peaks_gsi1003.sqlite"
+  },
+  "metrics": {
+    "status_counts": {
+      "Aizuwakamatsu": {
+        "occluded": 68,
+        "visible": 7,
+        "undetermined": 2
+      },
+      "Azumino": {
+        "occluded": 212,
+        "visible": 30,
+        "undetermined": 15
+      }
+    },
+    "skyline_contradictions": 7
+  },
+  "peak_rss_mb": 849.8,
+  "notes": "terrain-only visibility; trees/buildings/clouds not modelled; confidence is heuristic"
+}

@@ -210,6 +210,15 @@ class TileStore:
             raise ValueError(f"unexpected tile size {im.size}")
         return decode_dem_png(np.asarray(im.convert("RGB")))
 
+    def used_bytes(self) -> int:
+        """Total size of cached PNG files for tiles requested through this store."""
+        total = 0
+        for ds, z, x, y in self.stats.tiles_used:
+            p = self._path(ds, z, x, y)
+            if p.exists():
+                total += p.stat().st_size
+        return total
+
     def prefetch(self, dataset, z, tiles):
         tiles = [t for t in set(tiles)]
         with ThreadPoolExecutor(max_workers=self.max_workers) as ex:

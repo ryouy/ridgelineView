@@ -93,3 +93,12 @@ def test_curvature_drop_matches_d2_over_2R():
     e, n, u = geodetic_to_enu(0.0, dlon, 0.0, lat0, lon0, 0.0)
     drop = -u
     assert drop == pytest.approx(d**2 / (2 * 6378137.0), rel=0.01)
+
+
+def test_geoid_known_value_aizu():
+    from mountview.geodesy.geoid import geoid_height_exact
+    try:
+        n = float(geoid_height_exact(37.4877, 139.9299))
+    except Exception as e:  # grid download needs network
+        pytest.skip(f"geoid grid unavailable: {e}")
+    assert 40.0 < n < 45.0  # GSIGEO2011 around Aizu ~ +42.5 m

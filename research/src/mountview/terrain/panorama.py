@@ -52,6 +52,7 @@ class PanoramaParams:
     curvature: str = "ecef"           # "ecef" | "none"
     refraction_k: float = 0.0
     use_5m_near: bool = False         # try dem5a (z15) in the first band
+    apply_geoid: bool = False         # add GSIGEO2011 geoid height N to DEM heights (needs network once)
 
     def to_dict(self):
         d = asdict(self)
@@ -70,6 +71,9 @@ class PanoramaResult:
     observer_height_m: float
     params: dict = field(default_factory=dict)
     stats: dict = field(default_factory=dict)
+    # optional: per distance-band maximum elevation angle, shape (n_bands, N), NaN = no data in that band.
+    band_max_elev_deg: np.ndarray | None = None
+    band_edges_m: tuple | None = None   # (start, end) of each band actually computed
 
     @property
     def n_azimuth(self):
@@ -89,16 +93,27 @@ def compute_panorama(params: PanoramaParams, store: TileStore | None = None,
 
     ground = params.observer_ground_m
     if ground is None:
-        g = sampler.sample(np.array([params.lon]), np.array([params.lat]), 14)[0]
+        # sample the ground from the SAME DEM that the first band uses (z15 -> dem5a); otherwise a 5 m DEM that
+        # differs from the 10 m DEM at the observer (seen: +9 m at Aizuwakamatsu castle) buries the eye in the terrain
+        first_z = (params.bands[0][3] + params.zoom_offset) if params.bands else 14
+        gz = 15 if (params.use_5m_near or first_z >= 15) else 14
+        g = sampler.sample(np.array([params.lon]), np.array([params.lat]), gz)[0]
         if np.isnan(g):
             raise ValueError("no DEM data at the observer position; pass observer_ground_m")
         ground = float(g)
     h0 = ground + params.camera_height_m
+    geoid = None
+    if params.apply_geoid:
+        from ..geodesy.geoid import GeoidModel
+        geoid = GeoidModel.around(params.lat, params.lon, params.max_distance_m * 1.05)
+        h0 = h0 + float(geoid(np.array([params.lat]), np.array([params.lon]))[0])
 
     best_el = np.full(n_az, -np.inf)
     best_d = np.full(n_az, np.nan)
     best_h = np.full(n_az, np.nan)
     n_missing = np.zeros(n_az)
+    band_best = np.full((len(params.bands), n_az), -np.inf)
+    band_used = []
     n_total = np.zeros(n_az)
 
     for bi, (d0, d1, step, zoom) in enumerate(params.bands):
@@ -119,6 +134,9 @@ def compute_panorama(params: PanoramaParams, store: TileStore | None = None,
             lat, lon = geodesic_direct(params.lat, params.lon, a, dist[None, :])
             h = sampler.sample(lon, lat, z).astype(np.float64)
             valid = ~np.isnan(h)
+            h_out = h  # reported heights stay orthometric
+            if geoid is not None:
+                h = h + geoid(lat, lon)
             if params.curvature == "ecef":
                 e, n, u = geodetic_to_enu(lat, lon, np.where(valid, h, 0.0),
                                           params.lat, params.lon, h0)
@@ -132,12 +150,14 @@ def compute_panorama(params: PanoramaParams, store: TileStore | None = None,
             rows = np.arange(el.shape[0])
             cand = el[rows, idx]
             sl = slice(a0, a0 + el.shape[0])
+            band_best[bi, sl] = cand
             better = cand > best_el[sl]
             best_el[sl] = np.where(better, cand, best_el[sl])
             best_d[sl] = np.where(better, dist[idx], best_d[sl])
-            best_h[sl] = np.where(better, h[rows, idx], best_h[sl])
+            best_h[sl] = np.where(better, h_out[rows, idx], best_h[sl])
             n_missing[sl] += (~valid).sum(axis=1)
             n_total[sl] += valid.shape[1]
+        band_used.append((float(d0), float(d1)))
         if progress:
             progress(bi + 1, len(params.bands), d1)
 
@@ -154,6 +174,8 @@ def compute_panorama(params: PanoramaParams, store: TileStore | None = None,
         azimuth_deg=az, max_elev_deg=best_el, dist_at_max_m=best_d,
         height_at_max_m=best_h,
         missing_fraction=n_missing / np.maximum(n_total, 1),
-        observer_ground_m=ground, observer_height_m=h0,
+        observer_ground_m=ground, observer_height_m=h0 - (float(geoid(np.array([params.lat]), np.array([params.lon]))[0]) if geoid is not None else 0.0),
         params=params.to_dict(), stats=stats,
+        band_max_elev_deg=np.where(np.isfinite(band_best[:len(band_used)]), band_best[:len(band_used)], np.nan),
+        band_edges_m=tuple(band_used),
     )

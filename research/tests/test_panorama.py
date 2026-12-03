@@ -103,3 +103,35 @@ def test_azimuth_wraparound_covers_0_to_360():
                        max_distance_m=1_000, az_step_deg=0.5, bands=BANDS)
     r = compute_panorama(p, store)
     assert r.azimuth_deg[0] == 0.0 and r.azimuth_deg[-1] == 359.5 and r.n_azimuth == 720
+
+
+def test_constant_geoid_offset_has_no_effect_on_angles():
+    # uniform N shifts observer and terrain equally -> identical skyline (to first order)
+    import mountview.geodesy.geoid as g
+    store = SyntheticStore(cone(LAT0, LON0 + 0.2, 1500.0, 8000.0))
+    kw = dict(camera_height_m=1.5, observer_ground_m=0.0, max_distance_m=30_000, az_step_deg=5.0, bands=BANDS)
+    base = compute_panorama(PanoramaParams(LAT0, LON0, **kw), store)
+    class Const:
+        def __init__(s, *a, **k): pass
+        def __call__(s, la, lo): return np.full(np.shape(la), 40.0)
+        @classmethod
+        def around(cls, *a, **k): return cls()
+    orig = g.GeoidModel; g.GeoidModel = Const
+    try:
+        with_n = compute_panorama(PanoramaParams(LAT0, LON0, apply_geoid=True, **kw), store)
+    finally:
+        g.GeoidModel = orig
+    d = np.nanmax(np.abs(with_n.max_elev_deg - base.max_elev_deg))
+    assert d < 0.01  # degrees; second-order (curvature geometry) only
+
+
+def test_observer_ground_uses_same_dem_as_terrain_5m():
+    # regression: dem5a is 9 m higher than dem_png. The eye must be placed relative to the DEM used for the
+    # terrain, otherwise the nearest sample sits ~9 m above the eye (elevation ~ +57 deg at 10 m).
+    store = SyntheticStore(lambda la, lo: np.full(la.shape, 100.0), dataset_offsets={"dem5a_png": 9.0})
+    kw = dict(camera_height_m=1.5, max_distance_m=5_000, az_step_deg=90.0)
+    r10 = compute_panorama(PanoramaParams(LAT0, LON0, bands=((0.0, 5000.0, 10.0, 14),), **kw), store)
+    r5 = compute_panorama(PanoramaParams(LAT0, LON0, bands=((0.0, 5000.0, 5.0, 15),), **kw), store)
+    assert r5.observer_ground_m == pytest.approx(109.0) and r10.observer_ground_m == pytest.approx(100.0)
+    assert np.allclose(r5.max_elev_deg, r10.max_elev_deg, atol=0.01)
+    assert np.all(r5.max_elev_deg < 0)

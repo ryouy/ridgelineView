@@ -1,0 +1,12 @@
+{
+  "_comment": "TEMPLATE ONLY - not a real photo. Fill in from a real capture; leave unknown values null.",
+  "photo_id": "TEMPLATE",
+  "file_name": null, "location_id": null, "captured_at_local": null,
+  "lat": null, "lon": null, "gps_horizontal_accuracy_m": null, "observer_ground_m": null,
+  "observer_altitude_m": null, "camera_height_m": null,
+  "device_model": null, "lens": null, "focal_length_mm": null, "focal_length_35mm_mm": null, "zoom_factor": null,
+  "image_width_px": null, "image_height_px": null, "exif_orientation": null,
+  "intrinsics_fx_px": null, "intrinsics_fy_px": null, "intrinsics_cx_px": null, "intrinsics_cy_px": null,
+  "heading_deg": null, "heading_ref": null, "pitch_deg": null, "roll_deg": null,
+  "weather": null, "visibility_note": null, "visible_peaks_note": null, "split": null, "notes": null
+}

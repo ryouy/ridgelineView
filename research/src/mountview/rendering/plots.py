@@ -21,7 +21,8 @@ def hillshade(elev, cellsize_x, cellsize_y, azimuth_deg=315.0, altitude_deg=45.0
 
 
 def plot_skyline(ax, res, title=None, label=None, **kw):
-    ax.plot(res.azimuth_deg, res.max_elev_deg, lw=0.8, label=label, **kw)
+    kw.setdefault("lw", 0.8)
+    ax.plot(res.azimuth_deg, res.max_elev_deg, label=label, **kw)
     ax.set_xlim(0, 360)
     ax.set_xticks(list(COMPASS.keys()))
     ax.set_xticklabels([f"{COMPASS[k]}\n{k % 360}°" for k in COMPASS])

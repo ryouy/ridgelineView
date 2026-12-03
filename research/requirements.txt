@@ -10,3 +10,4 @@ nbformat
 nbclient
 ipykernel
 pytest
+pandas
