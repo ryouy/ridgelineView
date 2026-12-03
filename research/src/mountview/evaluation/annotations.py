@@ -38,6 +38,7 @@ class SkylineAnnotation:
     peaks: list = field(default_factory=list)                # list[PeakAnnotation]
     annotator: str | None = None
     schema_version: int = SCHEMA_VERSION
+    uncertain_kinds: list = field(default_factory=list)      # optional, parallel to uncertain_x_ranges: 'cloud'|'tree'|'building'|'wire_pole'|'haze'|'other'
 
 
 def validate_annotation(a: SkylineAnnotation) -> list[str]:
@@ -58,6 +59,8 @@ def validate_annotation(a: SkylineAnnotation) -> list[str]:
     for r in a.uncertain_x_ranges:
         if len(r) != 2 or r[0] >= r[1]:
             errs.append(f"bad uncertain range {r}")
+    if a.uncertain_kinds and len(a.uncertain_kinds) != len(a.uncertain_x_ranges):
+        errs.append("uncertain_kinds must be parallel to uncertain_x_ranges")
     for p in a.peaks:
         if not (0 <= p.x <= w and 0 <= p.y <= h):
             errs.append(f"peak '{p.name_ja}' outside image")
@@ -66,7 +69,7 @@ def validate_annotation(a: SkylineAnnotation) -> list[str]:
     return errs
 
 
-def skyline_to_columns(a: SkylineAnnotation, width=None):
+def skyline_to_columns(a: SkylineAnnotation, width=None, mask_uncertain: bool = True):
     """Polyline -> y for every integer pixel column (NaN outside the annotated x-range or in uncertain ranges)."""
     w = int(width or a.image_width_px)
     cols = np.arange(w, dtype=float)
@@ -74,8 +77,9 @@ def skyline_to_columns(a: SkylineAnnotation, width=None):
         return np.full(w, np.nan)
     xs, ys = np.array(a.skyline, dtype=float).T
     y = np.interp(cols, xs, ys, left=np.nan, right=np.nan)
-    for x0, x1 in a.uncertain_x_ranges:
-        y[(cols >= x0) & (cols <= x1)] = np.nan
+    if mask_uncertain:
+        for x0, x1 in a.uncertain_x_ranges:
+            y[(cols >= x0) & (cols <= x1)] = np.nan
     return y
 
 

@@ -166,3 +166,49 @@ def test_missing_azimuth_ranges_circular_and_complete_cases():
     out = missing_azimuth_ranges(replace(res, max_elev_deg=el, missing_fraction=mf))
     assert len(out) == 2 and any(abs(r["az_from"] - 358) < 1e-9 and abs(r["az_to"] - 2) < 1e-9 for r in out)
     assert any(abs(r["az_from"] - 100) < 1e-9 and abs(r["az_to"] - 104) < 1e-9 for r in out)
+
+
+# ------------------------------------------------------------------ uncertainty-aware near-field weights
+def test_near_field_weights_are_continuous_monotone_and_never_zero():
+    from mountview.terrain.diagnostics import near_field_weights
+    d = np.array([20.0, 50.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 20_000.0, np.nan])
+    w = near_field_weights(d, f_px=3000.0, scale_px=6.4, sigma_h_m=4.0)
+    assert np.all(np.diff(w[:-1]) > 0) and np.all(w > 0) and w[-1] == 1.0
+    assert w[1] < 0.01 and 0.03 < w[3] < 0.12 and 0.3 < w[5] < 0.6 and w[7] > 0.98        # a hill 1-2 km away is NOT excluded
+    assert near_field_weights(1000.0, 3000.0, 6.4, sigma_h_m=0.0) == pytest.approx(1.0)  # no assumed uncertainty -> full weight
+
+
+def test_near_field_segments_report_reason_distance_and_nearby_peaks():
+    from mountview.terrain.diagnostics import near_field_segments
+    near = summit_at(LAT0, LON0, 200.0, 60.0, 40.0, 25.0, "knoll")
+    res = compute_panorama(params(5_000.0, 1.0), FunctionStore([near], 0.0, "point", tmp="/tmp/mv_t7"))
+    peaks = [dict(name_ja="近くの丘", distance_m=1500.0, azimuth_deg=200.0, elevation_deg=9.0, status="visible"), dict(name_ja="遠い山", distance_m=40_000.0, azimuth_deg=200.0, elevation_deg=2.0, status="visible")]
+    seg = near_field_segments(res, 3000.0, 6.4, 4.0, 0.5, peaks=peaks)
+    assert len(seg) >= 1 and seg[0]["min_distance_m"] < 100 and "away" in seg[0]["reason"]
+    names = [p["name"] for p in seg[0]["nearby_peaks_inside"]]
+    assert "近くの丘" in names and "遠い山" not in names                  # the genuine nearby mountain is surfaced, not hidden
+    assert near_field_segments(compute_panorama(params(5_000.0, 1.0), FunctionStore([], 0.0, "point", tmp="/tmp/mv_t8")), 3000.0, 6.4) == []
+
+
+def test_auto_align_with_near_field_weighting_survives_a_wrong_near_spike():
+    """The terrain model contains a tall spike 80 m from the observer (DEM artefact) that the photo does not show."""
+    import sys
+    sys.path.insert(0, "tests")
+    from mountview.photo_alignment import auto_align
+    from mountview.projection import Attitude, Camera, Intrinsics, skyline_columns
+    from mountview.skyline import SkylineDetection
+    AZ = np.arange(0, 360, 0.1)
+    r = np.random.default_rng(0)
+    el = 2 + sum(a * np.sin(np.radians(f * AZ + ph)) for a, f, ph in zip((1.2, .6, .4, .25), (3, 7.3, 19.1, 41.0), r.uniform(0, 360, 4)))
+    true_cam = Camera(Intrinsics.from_hfov(1200, 900, 60.0), Attitude(31.0, 3.0, 1.0))
+    v = skyline_columns(true_cam, AZ, el); ok = np.isfinite(v)
+    det = SkylineDetection("oracle", 1200, 900, v, ok.astype(float), ok)
+    el_model = el.copy(); dist = np.full_like(AZ, 20_000.0)
+    sel = (AZ > 24) & (AZ < 34)
+    el_model[sel] += 12.0; dist[sel] = 80.0                                  # spurious near-field spike in the MODEL only
+    cam0 = Camera(Intrinsics.from_hfov(1200, 900, 66.0), Attitude(35.0, 0.0, 0.0))
+    plain = auto_align(None, cam0, AZ, el_model, dist_m=dist, detection=det, stage=3)
+    weighted = auto_align(None, cam0, AZ, el_model, dist_m=dist, detection=det, stage=3, near_field_sigma_h_m=4.0)
+    e_w = abs(weighted.estimated_camera.attitude.yaw_deg - 31) + abs(weighted.estimated_camera.attitude.pitch_deg - 3)
+    e_p = abs(plain.estimated_camera.attitude.yaw_deg - 31) + abs(plain.estimated_camera.attitude.pitch_deg - 3)
+    assert e_w < 0.2 and e_w < e_p + 1e-9

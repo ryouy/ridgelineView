@@ -1,0 +1,163 @@
+image,place,condition,kind,status,pose_ok,outcome,confidence,seconds,reasons
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.863792377630693,4.216810250014532,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.863792377630693,4.688166750012897,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.8637923778904708,4.424068790976889,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.8637923772446422,4.808420084009413,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.8637923571816533,4.067900167021435,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.836627666743155,4.4573185840272345,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.8637923562509877,4.276118333043996,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.8637923696661811,4.479546749964356,
+azumino yaw250 clean,Azumino,clean,single,accepted,True,success,0.863792377630693,4.690182540973183,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8529459272352409,6.683214958989993,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923373522235,5.926754082960542,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923587968562,5.309994833020028,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8333531127092899,5.395764417015016,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.814696404597312,6.630549749999773,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923624183668,7.089536959014367,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.863792378358967,5.634382582968101,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8627083645797928,5.816935041046236,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8616242385767973,8.228393957950175,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8616242361865811,4.759109999984503,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.7462942082725372,6.384768332995009,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8025052151275366,5.710806749993935,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923174788186,4.2874184169922955,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923726066008,3.5513679169816896,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8616242386614512,3.8720550420111977,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923496904086,5.343046249996405,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8637923766334177,4.11801487498451,
+azumino yaw250 clean,Azumino,clean,compound,accepted,True,success,0.8355366285496314,3.8558562089456245,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7505883613735956,8.555211584025528,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.8120897857686745,7.197151375003159,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7517701085775027,5.6004614169942215,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7505883613722509,3.8673477079719305,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.8454793742200817,4.249024832970463,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7507584026422077,4.145055542001501,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7937345609184201,4.706301458994858,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.8044430495879535,3.2637908330070786,
+azumino yaw340 hazy,Azumino,hazy,single,accepted,True,success,0.7505883602948485,3.7833031669724733,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7531938615740126,5.128160374995787,
+azumino yaw340 hazy,Azumino,hazy,compound,rejected,False,rejected (pose was wrong),0.5738346150181153,3.0778017080156133,only 72% of skyline points fit; best candidate is not distinct (inlier share only 1.14x the second-best): look-alike ridge; combined confidence 0.57 < 0.6
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7552886498437597,5.048616917047184,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7843844327534591,2.9106262500281446,
+azumino yaw340 hazy,Azumino,hazy,compound,rejected,False,rejected (pose was wrong),0.1330598270161146,3.2232181250001304,only 52% of skyline points fit; best candidate is not distinct (inlier share only 0.97x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7517698499278531,3.0243862500065006,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7541235525888572,2.7765895830234513,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.845479213944869,3.7568282919819467,
+azumino yaw340 hazy,Azumino,hazy,compound,rejected,False,rejected (pose was wrong),0.4386303698687531,3.0802611249964684,only 59% of skyline points fit; best candidate is not distinct (inlier share only 1.09x the second-best): look-alike ridge; combined confidence 0.44 < 0.6
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7552887733401762,4.408140250016004,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.7463806412277911,4.253917624999303,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.755288667466036,4.839444541954435,
+azumino yaw340 hazy,Azumino,hazy,compound,rejected,False,rejected (pose was wrong),0.39936031351600937,2.8163312079850584,only 72% of skyline points fit; best candidate is not distinct (inlier share only 1.04x the second-best): look-alike ridge; combined confidence 0.40 < 0.6
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.8454793268785038,4.522804374981206,
+azumino yaw340 hazy,Azumino,hazy,compound,rejected,False,rejected (pose was wrong),0.38072513814830566,5.160232124966569,only 69% of skyline points fit; best candidate is not distinct (inlier share only 1.05x the second-best): look-alike ridge; combined confidence 0.38 < 0.6
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.75075841219563,3.9293775419937447,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.782861758463559,5.48178116697818,
+azumino yaw340 hazy,Azumino,hazy,compound,accepted,True,success,0.752187482176318,4.690465666993987,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258481057247028,3.5564780000131577,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258481057233045,3.2355433750199154,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258480684807618,3.1463955840445124,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258481573819493,3.0988127919845283,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258453622334448,3.2328612499986775,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258474161938189,2.8805434579844587,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258456323370309,3.2516029159887694,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.825847560283805,2.5312797499937005,
+azumino yaw20 noisy,Azumino,noisy,single,accepted,True,success,0.8258481057224758,3.1744229170144536,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258458178039949,2.8038801249931566,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258504500831315,2.5188544999691658,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7101034567090246,2.9087571669952013,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7124901547367284,2.3047507909941487,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258492167883036,2.6088520000339486,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7021908924912142,2.385009124991484,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258441784573015,2.585743249976076,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7482809269718788,4.226274041982833,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258493611479888,2.5119367919978686,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7090617328055291,3.2139375419938006,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.8258432968348497,3.366267500037793,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.747306218473428,4.947768124984577,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7463140753216526,3.6478109169984236,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7081268575109237,2.3325335839763284,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.825848551089931,3.124090666999109,
+azumino yaw20 noisy,Azumino,noisy,compound,rejected,True,rejected (pose was right),0.3794836963583009,2.79850970802363,parameters hit their search bounds: logf; combined confidence 0.38 < 0.6
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7463824662407835,3.8238944580079988,
+azumino yaw20 noisy,Azumino,noisy,compound,accepted,True,success,0.7463786265699103,4.463401458051521,
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.1263515787325921,2.163231334008742,only 43% of skyline points fit; best candidate is not distinct (inlier share only 0.77x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.1314901315128402,2.537052208033856,only 50% of skyline points fit; best candidate is not distinct (inlier share only 0.90x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.1314909251057795,2.4437968749552965,only 50% of skyline points fit; best candidate is not distinct (inlier share only 0.90x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.13123892515283486,2.2954061250202358,only 48% of skyline points fit; best candidate is not distinct (inlier share only 0.86x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.1313793574571218,2.0631703750113957,only 48% of skyline points fit; best candidate is not distinct (inlier share only 0.87x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.05952260321156683,1.9304029169725254,only 36% of skyline points fit; best candidate is not distinct (inlier share only 0.65x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.12634885817486535,2.289777167025022,only 43% of skyline points fit; best candidate is not distinct (inlier share only 0.85x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.13139238086378793,1.9331291249836795,only 48% of skyline points fit; best candidate is not distinct (inlier share only 0.86x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,single,rejected,False,rejected (pose was wrong),0.12635157872955471,2.1806256659911014,only 43% of skyline points fit; best candidate is not distinct (inlier share only 0.71x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.12635092515512195,2.4468862079665996,only 43% of skyline points fit; best candidate is not distinct (inlier share only 0.84x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.06034844065828291,2.134807041962631,only 36% of skyline points fit; best candidate is not distinct (inlier share only 0.66x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.21791353507632935,1.8204372500185855,only 55% of skyline points fit; yaw uncertainty 1.95 deg; combined confidence 0.22 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.0603449542429052,1.899417375039775,only 37% of skyline points fit; best candidate is not distinct (inlier share only 0.82x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.06604675107493546,1.9603306670323946,only 51% of skyline points fit; best candidate is not distinct (inlier share only 0.99x the second-best): look-alike ridge; parameters hit their search bounds: logf; combined confidence 0.07 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.2084079421343048,2.567568750004284,only 44% of skyline points fit; yaw uncertainty 2.09 deg; combined confidence 0.21 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.12637156375898326,1.8816955420188606,only 51% of skyline points fit; best candidate is not distinct (inlier share only 0.91x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.061065766663031734,2.429564666002989,only 39% of skyline points fit; best candidate is not distinct (inlier share only 0.64x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.13149749310265438,2.272436250001192,only 50% of skyline points fit; best candidate is not distinct (inlier share only 0.99x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.13148699262118219,2.4699262920184992,only 50% of skyline points fit; best candidate is not distinct (inlier share only 0.98x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.06005199030228191,2.266656083986163,only 36% of skyline points fit; best candidate is not distinct (inlier share only 0.65x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.06289791635912576,1.891977290972136,only 49% of skyline points fit; best candidate is not distinct (inlier share only 0.77x the second-best): look-alike ridge; parameters hit their search bounds: roll; combined confidence 0.06 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.665992182435244,2.6211349169607274,only 48% of skyline points fit
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.3374138218566317,2.39178120798897,only 51% of skyline points fit; parameters hit their search bounds: logf; combined confidence 0.34 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.1315026722522586,1.9361927920253947,only 50% of skyline points fit; best candidate is not distinct (inlier share only 0.87x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.13128645098769043,2.184631333046127,only 48% of skyline points fit; best candidate is not distinct (inlier share only 0.86x the second-best): look-alike ridge; combined confidence 0.13 < 0.6
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.6424276281237512,2.7429615830187686,only 43% of skyline points fit
+aizu yaw45 clouds,Aizuwakamatsu,clouds,compound,rejected,False,rejected (pose was wrong),0.060135711281302275,1.9243605000083335,"only 34% of skyline points fit; best candidate is not distinct (inlier share only 0.92x the second-best): look-alike ridge; parameters hit their search bounds: roll, logf; combined confidence 0.06 < 0"
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661298223055,3.5442405409994535,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661298257216,3.8507907500024885,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661298974773,3.364728207990993,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661298012812,3.3423184159910306,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661404383478,3.6327758749830537,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661154060953,3.6487702919985168,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661635695047,4.316236582992133,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329660028045481,3.1418605410144664,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,single,accepted,True,success,0.9329661298241735,3.5681906669633463,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660420099963,3.2534516250016168,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329661570145629,3.5809121670317836,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.932966152985355,2.8466079580248334,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329661961446044,4.758005416020751,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.932966121763,4.2031302920077,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.932965941768787,2.478376916027628,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660257752774,3.2667152080102824,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660776942662,4.891891333973035,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660301427506,3.874072915990837,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329659487816631,2.5234646670287475,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329661063420935,3.871897250006441,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660914183978,3.5860874580102973,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329659960992884,3.0647370419465005,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329662271677094,4.7040948329959065,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329659599641114,2.85187999997288,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329661832246681,4.855589292012155,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329661277388128,3.770233916991856,
+aizu yaw135 pole+wire,Aizuwakamatsu,pole+wire,compound,accepted,True,success,0.9329660337073032,4.424278084014077,
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078080129127168,1.9324797919834964,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078080129127168,1.8099430419970304,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078080129107853,1.82974724995438,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078133413364863,1.816861749975942,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.7103524179096424,1.9220002090441994,only 67% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078156412057055,1.6949506659875624,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078054890975633,1.9198404170456342,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078101742833052,1.7867289580171928,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,single,rejected,True,rejected (pose was right),0.5078080129127168,1.7523792919819243,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078193351783676,1.8983928749803454,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078195168233407,1.7898544169729576,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.733122938664226,1.9571206659893505,only 67% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078090681243321,2.508673375006765,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5111345002418648,2.356615375028923,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.11x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5111343822142518,2.1386476670159027,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.11x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078074911840531,2.209202333004214,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078020000837945,2.173261707997881,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.507808080738023,2.536039750033524,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.7214444638036808,2.514766915992368,only 67% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,False,rejected (pose was wrong),0.3652109273983593,2.022157832980156,only 47% of skyline points fit; best candidate is not distinct (inlier share only 1.07x the second-best): look-alike ridge; combined confidence 0.37 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078213308082034,1.9343982920399867,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.7103738916071121,1.848554166033864,only 67% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,False,rejected (pose was wrong),0.6570512488568298,2.0132319580297917,only 60% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.507820717333796,2.039763499982655,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.7685462141137173,1.786161667027045,only 67% of skyline points fit
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.5078002657976323,1.6583092080545612,only 67% of skyline points fit; best candidate is not distinct (inlier share only 1.10x the second-best): look-alike ridge; combined confidence 0.51 < 0.6
+aizu yaw225 hard,Aizuwakamatsu,hard,compound,rejected,True,rejected (pose was right),0.7241235306194912,1.785703583038412,only 67% of skyline points fit

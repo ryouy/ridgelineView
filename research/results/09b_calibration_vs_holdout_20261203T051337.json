@@ -1,0 +1,108 @@
+{
+  "experiment": "09b_calibration_vs_holdout",
+  "timestamp_utc": "2026-12-03T05:13:37Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "frozen_thresholds": {
+      "accept_threshold": 0.6,
+      "tight_inlier_share_gate": 0.8,
+      "inlier_ratio_vs_second_gate": 1.15
+    },
+    "success_criteria": {
+      "yaw": 0.3,
+      "pitch": 0.3,
+      "roll": 0.5,
+      "fov_frac": 0.02
+    },
+    "calibration": {
+      "trials": 360,
+      "images": 4
+    },
+    "holdout": {
+      "trials": 162,
+      "images": [
+        "azumino yaw250 clean",
+        "azumino yaw340 hazy",
+        "azumino yaw20 noisy",
+        "aizu yaw45 clouds",
+        "aizu yaw135 pole+wire",
+        "aizu yaw225 hard"
+      ],
+      "seed": 1000
+    }
+  },
+  "stats": {
+    "images": "synthetic"
+  },
+  "metrics": {
+    "holdout_outcomes": [
+      {
+        "group": "all",
+        "outcome": "success",
+        "count": 102,
+        "n": 162,
+        "percent": 62.96,
+        "ci95_low": 55.31,
+        "ci95_high": 70.02
+      },
+      {
+        "group": "all",
+        "outcome": "false correction",
+        "count": 0,
+        "n": 162,
+        "percent": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 2.32
+      },
+      {
+        "group": "all",
+        "outcome": "rejected (pose was wrong)",
+        "count": 34,
+        "n": 162,
+        "percent": 20.99,
+        "ci95_low": 15.43,
+        "ci95_high": 27.89
+      },
+      {
+        "group": "all",
+        "outcome": "rejected (pose was right)",
+        "count": 26,
+        "n": 162,
+        "percent": 16.05,
+        "ci95_low": 11.19,
+        "ci95_high": 22.48
+      },
+      {
+        "group": "all",
+        "outcome": "no_skyline",
+        "count": 0,
+        "n": 162,
+        "percent": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 2.32
+      },
+      {
+        "group": "all",
+        "outcome": "error",
+        "count": 0,
+        "n": 162,
+        "percent": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 2.32
+      }
+    ],
+    "calibration": {
+      "n": 360,
+      "pose_right": 150,
+      "accepted_correct": 148,
+      "accepted_wrong": 0
+    }
+  },
+  "peak_rss_mb": 1165.3,
+  "notes": "SYNTHETIC; thresholds PROVISIONAL until real-photo evaluation; holdout generated after thresholds were fixed"
+}

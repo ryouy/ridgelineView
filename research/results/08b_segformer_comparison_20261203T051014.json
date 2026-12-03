@@ -1,0 +1,124 @@
+{
+  "experiment": "08b_segformer_comparison",
+  "timestamp_utc": "2026-12-03T05:10:14Z",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "params": {
+    "model": "nvidia/segformer-b0-finetuned-ade-512-512",
+    "methods": [
+      "canny",
+      "sobel_dp",
+      "color_otsu",
+      "hsv",
+      "region_dp",
+      "segformer"
+    ],
+    "n_photos": 2,
+    "synthetic": true,
+    "timing_runs": 5
+  },
+  "stats": {
+    "machine": "macOS-27.2-arm64-arm-64bit-Mach-O"
+  },
+  "metrics": {
+    "validity": [
+      {
+        "photo": "synthetic_clean",
+        "method": "canny",
+        "valid_columns_share": 1.0,
+        "mean_confidence": 0.999,
+        "median_seconds": 0.014
+      },
+      {
+        "photo": "synthetic_clean",
+        "method": "sobel_dp",
+        "valid_columns_share": 1.0,
+        "mean_confidence": 1.0,
+        "median_seconds": 0.073
+      },
+      {
+        "photo": "synthetic_clean",
+        "method": "color_otsu",
+        "valid_columns_share": 1.0,
+        "mean_confidence": 0.968,
+        "median_seconds": 0.079
+      },
+      {
+        "photo": "synthetic_clean",
+        "method": "hsv",
+        "valid_columns_share": 1.0,
+        "mean_confidence": 1.0,
+        "median_seconds": 0.017
+      },
+      {
+        "photo": "synthetic_clean",
+        "method": "region_dp",
+        "valid_columns_share": 1.0,
+        "mean_confidence": 0.826,
+        "median_seconds": 0.121
+      },
+      {
+        "photo": "synthetic_clean",
+        "method": "segformer",
+        "valid_columns_share": 0.503,
+        "mean_confidence": 0.439,
+        "median_seconds": 0.471
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "canny",
+        "valid_columns_share": 0.994,
+        "mean_confidence": 0.984,
+        "median_seconds": 0.014
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "sobel_dp",
+        "valid_columns_share": 0.999,
+        "mean_confidence": 0.999,
+        "median_seconds": 0.067
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "color_otsu",
+        "valid_columns_share": 0.848,
+        "mean_confidence": 0.721,
+        "median_seconds": 0.145
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "hsv",
+        "valid_columns_share": 0.996,
+        "mean_confidence": 0.993,
+        "median_seconds": 0.016
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "region_dp",
+        "valid_columns_share": 0.997,
+        "mean_confidence": 0.649,
+        "median_seconds": 0.139
+      },
+      {
+        "photo": "synthetic_clouds_poles",
+        "method": "segformer",
+        "valid_columns_share": 0.466,
+        "mean_confidence": 0.432,
+        "median_seconds": 0.458
+      }
+    ],
+    "model": {
+      "model_id": "nvidia/segformer-b0-finetuned-ade-512-512",
+      "parameters": 3752694,
+      "fp32_megabytes": 15.010776
+    },
+    "accuracy_available": false,
+    "accuracy": null
+  },
+  "peak_rss_mb": 1241.2,
+  "notes": "SYNTHETIC pipeline check: says nothing about real photos"
+}

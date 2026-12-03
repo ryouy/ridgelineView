@@ -1,0 +1,13 @@
+photo,method,valid_columns_share,mean_confidence,median_seconds
+synthetic_clean,canny,1.0,0.999,0.014
+synthetic_clean,sobel_dp,1.0,1.0,0.073
+synthetic_clean,color_otsu,1.0,0.968,0.079
+synthetic_clean,hsv,1.0,1.0,0.017
+synthetic_clean,region_dp,1.0,0.826,0.121
+synthetic_clean,segformer,0.503,0.439,0.471
+synthetic_clouds_poles,canny,0.994,0.984,0.014
+synthetic_clouds_poles,sobel_dp,0.999,0.999,0.067
+synthetic_clouds_poles,color_otsu,0.848,0.721,0.145
+synthetic_clouds_poles,hsv,0.996,0.993,0.016
+synthetic_clouds_poles,region_dp,0.997,0.649,0.139
+synthetic_clouds_poles,segformer,0.466,0.432,0.458

@@ -1,6 +1,6 @@
 {
   "experiment": "09_automatic_alignment",
-  "timestamp_utc": "2026-12-03T04:50:58Z",
+  "timestamp_utc": "2026-12-03T05:20:07Z",
   "environment": {
     "python": "3.15.2",
     "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
@@ -48,62 +48,62 @@
         "success_rate": 1.0,
         "median_yaw_err": 0.0,
         "median_pitch_err": 0.0,
-        "mean_seconds": 0.193
+        "mean_seconds": 0.265
       },
       {
         "method": "Chamfer distance (distance transform, coarse->fine)",
         "success_rate": 1.0,
         "median_yaw_err": 0.0,
         "median_pitch_err": 0.0,
-        "mean_seconds": 0.614
+        "mean_seconds": 0.853
       },
       {
         "method": "Huber grid",
         "success_rate": 1.0,
         "median_yaw_err": 0.0,
         "median_pitch_err": 0.0,
-        "mean_seconds": 0.164
+        "mean_seconds": 0.22
       },
       {
         "method": "L2 grid (non-robust)",
         "success_rate": 0.1,
         "median_yaw_err": 22.5,
         "median_pitch_err": 0.5,
-        "mean_seconds": 0.162
+        "mean_seconds": 0.206
       },
       {
         "method": "NCC profile (shape only) + median pitch",
         "success_rate": 0.0,
         "median_yaw_err": 17.5,
         "median_pitch_err": 1.414,
-        "mean_seconds": 0.004
+        "mean_seconds": 0.006
       },
       {
         "method": "Tukey grid",
         "success_rate": 1.0,
         "median_yaw_err": 0.0,
         "median_pitch_err": 0.0,
-        "mean_seconds": 0.28
+        "mean_seconds": 0.325
       },
       {
         "method": "coarse search + local robust LSQ (ours, stage 1)",
         "success_rate": 1.0,
         "median_yaw_err": 0.009,
         "median_pitch_err": 0.04,
-        "mean_seconds": 0.149
+        "mean_seconds": 0.244
       }
     ],
     "outcomes": [
       {
         "mode": "detected (color_otsu)",
-        "rejected": 0.167,
-        "rejected (would have been right)": 0.019,
+        "rejected (pose was right)": 0.019,
+        "rejected (pose was wrong)": 0.167,
         "success": 0.815
       },
       {
         "mode": "oracle detection",
-        "rejected": 0.148,
-        "rejected (would have been right)": 0.0,
+        "rejected (pose was right)": 0.0,
+        "rejected (pose was wrong)": 0.148,
         "success": 0.852
       }
     ],
@@ -248,7 +248,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.18
+        "seconds": 2.56
       },
       {
         "start_yaw": 134,
@@ -256,7 +256,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.22
+        "seconds": 2.68
       },
       {
         "start_yaw": 11,
@@ -264,7 +264,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.08
+        "seconds": 2.28
       },
       {
         "start_yaw": 44,
@@ -272,7 +272,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.03
+        "seconds": 2.09
       },
       {
         "start_yaw": 348,
@@ -280,7 +280,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.17
+        "seconds": 2.33
       },
       {
         "start_yaw": 237,
@@ -288,7 +288,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.12
+        "seconds": 2.45
       },
       {
         "start_yaw": 154,
@@ -296,7 +296,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.21
+        "seconds": 2.13
       },
       {
         "start_yaw": 189,
@@ -304,7 +304,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.18
+        "seconds": 2.17
       },
       {
         "start_yaw": 314,
@@ -312,7 +312,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.14
+        "seconds": 2.39
       },
       {
         "start_yaw": 124,
@@ -320,7 +320,7 @@
         "yaw_err": 0.01,
         "pitch_err": 0.04,
         "confidence": 0.87,
-        "seconds": 2.04
+        "seconds": 2.07
       }
     ],
     "rejection_cases": [
@@ -358,6 +358,6 @@
       }
     ]
   },
-  "peak_rss_mb": 1364.3,
+  "peak_rss_mb": 1274.3,
   "notes": "SYNTHETIC images only (same terrain as prediction unless stated); thresholds heuristic; no real-photo accuracy"
 }

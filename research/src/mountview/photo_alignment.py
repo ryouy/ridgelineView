@@ -42,18 +42,26 @@ def columns_in_az_mask(cam: Camera, az_mask, az_step_deg: float):
     v = np.full_like(u, K.cy)
     az, _ = az_el_from_enu(directions_cam(K, u, v, cam.distortion) @ cam.R)
     idx = np.rint(az / az_step_deg).astype(int) % len(az_mask)
-    return np.asarray(az_mask)[idx]
+    return np.asarray(az_mask)[idx]            # works for boolean masks and for float weights alike
 
 
-def auto_align(img, cam0: Camera, az_deg, el_deg, *, dist_m=None, detector: str = "color_otsu", stage: int = 3, full_circle: bool = False,
+def auto_align(img, cam0: Camera, az_deg, el_deg, *, dist_m=None, near_field_sigma_h_m: float | None = None, detector: str = "color_otsu", stage: int = 3, full_circle: bool = False,
                yaw_range_deg: float = 25.0, prior_sigma: dict | None = None, cfg: AlignConfig | None = None, min_point_confidence: float = 0.3,
                accept_threshold: float = 0.6, exclude_az_mask=None, min_points: int = 60, detection=None) -> PhotoAlignment:
+    """near_field_sigma_h_m: if given (and dist_m is given), detected points are weighted by the uncertainty-aware near-field weight
+    (terrain.diagnostics.near_field_weights) instead of being hard-excluded. exclude_az_mask (hard exclusion) is kept for compatibility."""
     sec = {}
     t = time.perf_counter()
     det = detection if detection is not None else DETECTORS[detector](img)
     sec["detect"] = time.perf_counter() - t
     excl = None if exclude_az_mask is None else columns_in_az_mask(cam0, exclude_az_mask, float(az_deg[1] - az_deg[0]))
     pts = detection_points(det, min_confidence=min_point_confidence, stride=2, exclude_columns=excl)
+    if near_field_sigma_h_m and dist_m is not None and pts.u.size:
+        from .terrain.diagnostics import near_field_weights
+        K = cam0.intrinsics
+        w_az = near_field_weights(dist_m, 0.5 * (K.fx + K.fy), 0.004 * K.image_width, near_field_sigma_h_m)
+        w_cols = columns_in_az_mask(cam0, w_az, float(az_deg[1] - az_deg[0]))            # per-column weight (same column->azimuth map)
+        pts = type(pts)(pts.u, pts.v, pts.w * w_cols[np.clip(pts.u.astype(int), 0, K.image_width - 1)])
     if pts.u.size < min_points:
         return PhotoAlignment("no_skyline", cam0, None, det, None, None, [f"only {pts.u.size} usable skyline points detected (need >= {min_points})"], sec)
     cfg = cfg or AlignConfig(stage=stage, yaw_range_deg=180.0 if full_circle else yaw_range_deg, pitch_range_deg=15.0 if full_circle else 12.0)

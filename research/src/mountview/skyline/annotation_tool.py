@@ -14,13 +14,14 @@ import json
 from ..evaluation.annotations import SkylineAnnotation, validate_annotation
 
 
-def annotation_from_points(photo_id, width, height, points, uncertain_ranges=(), annotator=None) -> SkylineAnnotation:
+def annotation_from_points(photo_id, width, height, points, uncertain_ranges=(), annotator=None, uncertain_kinds=()) -> SkylineAnnotation:
     """points: [[x, y], ...] in image pixels (any order); duplicates in x are merged (last wins) so x is strictly increasing."""
     by_x = {}
     for x, y in points:
         by_x[round(float(x), 3)] = float(y)
     pts = [[x, by_x[x]] for x in sorted(by_x)]
-    ann = SkylineAnnotation(photo_id, int(width), int(height), skyline=pts, uncertain_x_ranges=[[min(a, b), max(a, b)] for a, b in uncertain_ranges], annotator=annotator)
+    ann = SkylineAnnotation(photo_id, int(width), int(height), skyline=pts, uncertain_x_ranges=[[min(a, b), max(a, b)] for a, b in uncertain_ranges], annotator=annotator,
+                            uncertain_kinds=list(uncertain_kinds))
     errs = validate_annotation(ann)
     if errs:
         raise ValueError("invalid annotation: " + "; ".join(errs))
@@ -29,7 +30,7 @@ def annotation_from_points(photo_id, width, height, points, uncertain_ranges=(),
 
 def parse_points_json(text, photo_id, width, height, annotator=None) -> SkylineAnnotation:
     d = json.loads(text)
-    return annotation_from_points(photo_id, width, height, d["points"], d.get("uncertain", []), annotator)
+    return annotation_from_points(photo_id, width, height, d["points"], d.get("uncertain", []), annotator, d.get("kinds", []))
 
 
 def annotation_html(image, *, max_width=1000, callback="mv_save_annotation") -> str:
@@ -42,7 +43,7 @@ def annotation_html(image, *, max_width=1000, callback="mv_save_annotation") -> 
     return f"""
 <div style="font-family:sans-serif">
 <canvas id="mvc" width="{cw}" height="{ch}" style="border:1px solid #888;cursor:crosshair;max-width:100%"></canvas><br>
-<button id="mvu">Undo</button> <button id="mvx">Clear</button> <button id="mvr">Mark uncertain range</button> <button id="mvs">Save</button>
+<button id="mvu">Undo</button> <button id="mvx">Clear</button> <select id="mvk"><option>cloud</option><option>tree</option><option>building</option><option>wire_pole</option><option>haze</option><option>other</option></select> <button id="mvr">Mark hidden range</button> <button id="mvs">Save</button>
 <span id="mvm" style="margin-left:1em;color:#555">click along the sky/ground boundary, left to right</span>
 <textarea id="mvj" style="display:none;width:100%;height:5em"></textarea></div>
 <script>
@@ -50,7 +51,7 @@ def annotation_html(image, *, max_width=1000, callback="mv_save_annotation") -> 
   const W0={W0}, H0={H0}, cw={cw}, ch={ch}, sc=W0/cw;
   const cv=document.getElementById('mvc'), ctx=cv.getContext('2d'), msg=document.getElementById('mvm');
   const img=new Image(); img.src='data:image/jpeg;base64,{b64}';
-  let pts=[], unc=[], pend=null, mode='pt';
+  let pts=[], unc=[], kinds=[], pend=null, mode='pt';
   function draw() {{
     ctx.drawImage(img,0,0);
     ctx.strokeStyle='#ffd23f'; ctx.lineWidth=2; ctx.beginPath();
@@ -60,12 +61,12 @@ def annotation_html(image, *, max_width=1000, callback="mv_save_annotation") -> 
   }}
   img.onload=draw;
   cv.onclick=e=>{{ const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cw/r.width*sc, y=(e.clientY-r.top)*ch/r.height*sc;
-    if(mode==='pt') pts.push([x,y]); else if(pend===null) {{ pend=x; msg.textContent='click the end of the uncertain range'; }} else {{ unc.push([Math.min(pend,x),Math.max(pend,x)]); pend=null; mode='pt'; msg.textContent='range added'; }}
+    if(mode==='pt') pts.push([x,y]); else if(pend===null) {{ pend=x; msg.textContent='click the end of the uncertain range'; }} else {{ unc.push([Math.min(pend,x),Math.max(pend,x)]); kinds.push(document.getElementById('mvk').value); pend=null; mode='pt'; msg.textContent='range added'; }}
     draw(); }};
   document.getElementById('mvu').onclick=()=>{{ pts.pop(); draw(); }};
-  document.getElementById('mvx').onclick=()=>{{ pts=[]; unc=[]; draw(); }};
-  document.getElementById('mvr').onclick=()=>{{ mode='unc'; pend=null; msg.textContent='click the start of the uncertain range'; }};
-  document.getElementById('mvs').onclick=()=>{{ const d=JSON.stringify({{points:pts,uncertain:unc,width:W0,height:H0}});
+  document.getElementById('mvx').onclick=()=>{{ pts=[]; unc=[]; kinds=[]; draw(); }};
+  document.getElementById('mvr').onclick=()=>{{ mode='unc'; pend=null; msg.textContent='click the start of the hidden range (choose its kind first)'; }};
+  document.getElementById('mvs').onclick=()=>{{ const d=JSON.stringify({{points:pts,uncertain:unc,kinds:kinds,width:W0,height:H0}});
     if(window.google && google.colab) {{ google.colab.kernel.invokeFunction('{callback}',[d],{{}}); msg.textContent='saved to Python ('+pts.length+' points)'; }}
     else {{ const t=document.getElementById('mvj'); t.style.display='block'; t.value=d; msg.textContent='copy this JSON into parse_points_json()'; }} }};
 }})();

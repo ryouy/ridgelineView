@@ -226,3 +226,33 @@ def test_contiguous_cloud_like_outlier_block_does_not_beat_the_true_pose():
     assert abs(res.params["yaw"] - 31) < 0.3 and abs(res.params["pitch"] - 3) < 0.3 and abs(res.camera.intrinsics.hfov_deg - 60.0) < 1.0
     conf = estimate_confidence(res, pts, model, cam0, coverage=det.coverage)
     assert conf["accept"], conf["reasons"]
+
+
+# ------------------------------------------------------------------ annotation kinds & per-kind detector behaviour
+def test_annotation_kinds_roundtrip_and_validation(tmp_path):
+    import json
+    from mountview.evaluation.annotations import load_annotation, save_annotation, validate_annotation, SkylineAnnotation
+    from mountview.skyline.annotation_tool import parse_points_json
+    ann = parse_points_json(json.dumps(dict(points=[[0, 50], [99, 40]], uncertain=[[10, 30], [60, 80]], kinds=["cloud", "tree"])), "p", 100, 90)
+    assert ann.uncertain_kinds == ["cloud", "tree"]
+    save_annotation(ann, tmp_path / "a.json"); back = load_annotation(tmp_path / "a.json")
+    assert back.uncertain_kinds == ["cloud", "tree"]
+    legacy = SkylineAnnotation("old", 100, 90, skyline=[[0, 1], [5, 2]], uncertain_x_ranges=[[1, 2]])     # old files have no kinds
+    assert validate_annotation(legacy) == []
+    bad = SkylineAnnotation("bad", 100, 90, skyline=[[0, 1], [5, 2]], uncertain_x_ranges=[[1, 2], [3, 4]], uncertain_kinds=["cloud"])
+    assert any("parallel" in e for e in validate_annotation(bad))
+
+
+def test_evaluate_by_kind_counts_detections_inside_hidden_ranges():
+    from mountview.evaluation.annotations import SkylineAnnotation
+    from mountview.skyline import evaluate_by_kind
+    el = rich_skyline(); v = skyline_columns(TRUE, AZ, el)
+    xs = np.arange(0, W, 20); ann = SkylineAnnotation("p", W, H, skyline=[[float(x), float(v[x])] for x in xs if np.isfinite(v[x])],
+                                                     uncertain_x_ranges=[[100, 300], [700, 800]], uncertain_kinds=["cloud", "tree"])
+    y = v.copy(); y[100:300] -= 90.0                            # the detector follows the cloud edge: valid but WRONG there
+    y[700:801] = np.nan                                         # and abstains over the trees (range ends are inclusive)
+    ok = np.isfinite(y)
+    det = SkylineDetection("t", W, H, y, ok.astype(float), ok)
+    r = evaluate_by_kind(det, ann, TRUE.intrinsics.fx)
+    assert r["cloud"]["valid_detection_share"] > 0.95 and r["cloud"]["wrong_share_of_valid_with_estimate"] > 0.95
+    assert r["tree"]["valid_detection_share"] == 0.0 and r["tree"]["wrong_share_of_valid_with_estimate"] is None

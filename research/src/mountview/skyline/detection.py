@@ -320,18 +320,43 @@ class BackendUnavailable(RuntimeError):
     pass
 
 
-def detect_segformer(img, max_width=640, model_id="nvidia/segformer-b0-finetuned-ade-512-512", sky_label="sky", min_thickness=4):
-    """Semantic segmentation with a pre-trained SegFormer (ADE20K has a 'sky' class). Needs ``torch`` and ``transformers``
-    and downloads weights on first use (check the model licence before shipping anything). NOT exercised in the local test
-    environment (those packages are not installed there); intended for Colab. Core ML conversion for iOS is possible for
-    SegFormer-B0 (3.7 M parameters) but is not done here."""
-    try:
-        import torch
-        from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
-    except Exception as e:  # pragma: no cover
-        raise BackendUnavailable(f"torch/transformers not available: {e}")
-    t0 = time.perf_counter(); rgb, rs, W, H, sx, sy = _prepare(img, max_width)   # pragma: no cover
-    proc = AutoImageProcessor.from_pretrained(model_id); model = SegformerForSemanticSegmentation.from_pretrained(model_id).eval()
+_SEG_CACHE: dict = {}
+
+
+def segformer_model_info(model_id="nvidia/segformer-b0-finetuned-ade-512-512"):
+    """Parameter count and in-memory FP32 weight size (MB) of the loaded model (loads it if needed)."""
+    model, _, _ = _load_segformer(model_id)
+    n = sum(p.numel() for p in model.parameters())
+    return dict(model_id=model_id, parameters=int(n), fp32_megabytes=n * 4 / 1e6)
+
+
+def _load_segformer(model_id):
+    if model_id not in _SEG_CACHE:
+        try:
+            import torch
+            from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
+        except Exception as e:  # pragma: no cover
+            raise BackendUnavailable(f"torch/transformers not available: {e}")
+        t0 = time.perf_counter()
+        proc = AutoImageProcessor.from_pretrained(model_id)
+        model = SegformerForSemanticSegmentation.from_pretrained(model_id).eval()
+        _SEG_CACHE[model_id] = (model, proc, time.perf_counter() - t0)
+    return _SEG_CACHE[model_id]
+
+
+def detect_segformer(img, max_width=640, model_id="nvidia/segformer-b0-finetuned-ade-512-512", sky_label="sky", min_thickness=4, min_conf=0.3):
+    """Semantic segmentation with a pre-trained SegFormer (ADE20K has a 'sky' class). Needs ``torch`` and ``transformers``;
+    weights are downloaded on first use. Runs on CPU by default.
+
+    LICENCE WARNING: NVIDIA's SegFormer repository is under the "NVIDIA Source Code License for SegFormer" whose section 3.3
+    limits use to NON-COMMERCIAL (research / evaluation) purposes; the Hugging Face model card says only ``license: other``.
+    Treat these weights as NOT usable in a commercial app unless NVIDIA's terms are confirmed otherwise.
+
+    The model is cached in-process; ``meta['model_load_seconds']`` is reported separately from ``seconds`` (inference only
+    plus the post-processing common to all detectors). Core ML conversion for iOS is NOT tested here."""
+    import torch
+    model, proc, load_s = _load_segformer(model_id)
+    t0 = time.perf_counter(); rgb, rs, W, H, sx, sy = _prepare(img, max_width)
     from PIL import Image as _I
     with torch.no_grad():
         inp = proc(images=_I.fromarray(rs), return_tensors="pt"); logits = model(**inp).logits
@@ -340,9 +365,12 @@ def detect_segformer(img, max_width=640, model_id="nvidia/segformer-b0-finetuned
     sky_idx = [i for i, n in model.config.id2label.items() if str(n).lower() == sky_label][0]
     p_sky = prob[int(sky_idx)]
     non = p_sky < 0.5
+    non = cv2.morphologyEx(non.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 1), np.uint8)).astype(bool)
     y = _first_run(non, min_thickness)
-    conf = np.where(np.isfinite(y), np.clip(np.abs(p_sky[np.clip(np.nan_to_num(y).astype(int), 0, rs.shape[0] - 1), np.arange(rs.shape[1])] - 0.5) * 2 + 0.3, 0, 1), 0.0)
-    return _finish("segformer", y, conf, W, H, sx, sy, t0, dict(model=model_id))
+    cols = np.arange(rs.shape[1])
+    yi = np.clip(np.nan_to_num(y).astype(int), 0, rs.shape[0] - 1)
+    conf = np.where(np.isfinite(y), np.clip(np.abs(p_sky[yi, cols] - 0.5) * 2 * 0.6 + 0.4 * _confidence_from_contrast(_lab(rs), y), 0, 1), 0.0)
+    return _finish("segformer", y, conf, W, H, sx, sy, t0, dict(model=model_id, model_load_seconds=load_s, sky_probability_at_boundary=float(np.nanmean(p_sky[yi, cols][np.isfinite(y)])) if np.isfinite(y).any() else None), min_conf=min_conf)
 
 
 DETECTORS = {"canny": detect_canny, "sobel_dp": detect_sobel_dp, "color_otsu": detect_color_otsu, "hsv": detect_hsv, "region_dp": detect_region_dp}
